@@ -1,0 +1,60 @@
+{
+    "title": "Danh sách tài khoản",
+    "lock_application": {
+        "title": "Huỷ đăng ký",
+        "description": "Bạn có chắc chắn muốn huỷ đăng ký ứng dụng {{username}}?"
+    },
+    "lock_account": {
+        "title": "Khóa tài khoản",
+        "description": "Bạn có chắc chắn muốn khóa tài khoản {{username}}?"
+    },
+    "unlock_account": {
+        "title": "Mở khóa tài khoản",
+        "description": "Bạn có chắc chắn muốn mở khóa tài khoản {{username}}?"
+    },
+    "account_table": {
+        "columns": {
+            "username": "Tên tài khoản",
+            "fullName": "Tên đầy đủ",
+            "type": "Loại",
+            "status": "Trạng thái",
+            "applications_registered": "Ứng dụng đăng ký",
+            "actions": "Hành động"
+        },
+        "actions": {
+            "changePassword": "Thay đổi mật khẩu",
+            "lock": "Khóa tài khoản",
+            "unlock": "Mở khóa tài khoản",
+            "selectApp": "Chọn ứng dụng"
+        }
+    },
+    "account_create_form": {
+        "title": "Thêm tài khoản",
+        "fullName": "Tên đầy đủ",
+        "username": "Tên tài khoản",
+        "password": "Mật khẩu",
+        "type": "Loại",
+        "status": "Trạng thái",
+        "error": {
+            "fullName": "Vui lòng nhập tên đầy đủ",
+            "username": "Vui lòng nhập tên tài khoản",
+            "password": "Vui lòng nhập mật khẩu",
+            "username.pattern": "Tên tài khoản chỉ chứa ký tự chữ thường và số "
+        }
+    },
+    "account_change_password_form": {
+        "title": "Thay đổi mật khẩu",
+        "fullName": "Tên đầy đủ",
+        "username": "Tên tài khoản",
+        "newPassword": "Mật khẩu mới"
+    },
+    "account_select_app_form": {
+        "title": "Chọn ứng dụng"
+    },
+    "account_detail_app": {
+        "title": "Chi tiết ứng dụng"
+    },
+    "account_detail": {
+        "title": "Chi tiết tài khoản"
+    }
+}

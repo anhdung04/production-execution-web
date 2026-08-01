@@ -1,0 +1,35 @@
+{
+    "title": "Danh sách ứng dụng",
+    "register_app_form": {
+        "title": "Đăng ký ứng dụng",
+        "name": "Tên ứng dụng",
+        "description": "Mô tả"
+    },
+    "applications_detail": {
+        "title": "Danh sách tài khoản",
+        "columns": {
+            "fullName": "Họ tên",
+            "username": "Tên đăng nhập",
+            "type": "Loại tài khoản",
+            "status": "Trạng thái",
+            "createdDate": "Ngày tạo",
+            "createdBy": "Người tạo",
+            "accountList": "Danh sách tài khoản"
+        },
+        "accountType": {
+            "TENANT_MASTER": "Quản trị",
+            "TENANT_USER": "Người dùng"
+        },
+        "accountStatus": {
+            "ACTIVE": "Hoạt động",
+            "INACTIVE": "Khóa"
+        },
+        "empty": "Không có dữ liệu"
+    },
+    "applications_item": {
+        "status": "Trạng thái",
+        "register": "Đăng ký",
+        "un_register": "Hủy đăng ký",
+        "detail": "Chi tiết"
+    }
+}

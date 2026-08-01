@@ -1,0 +1,35 @@
+{
+    "title": "Applications List",
+    "register_app_form": {
+        "title": "Register Application",
+        "name": "Application Name",
+        "description": "Description"
+    },
+    "applications_detail": {
+        "title": "Account List",
+        "columns": {
+            "fullName": "Full Name",
+            "username": "Username",
+            "type": "Account Type",
+            "status": "Status",
+            "createdDate": "Created Date",
+            "createdBy": "Created By",
+            "accountList": "Account List"
+        },
+        "accountType": {
+            "TENANT_MASTER": "Administrator",
+            "TENANT_USER": "User"
+        },
+        "accountStatus": {
+            "ACTIVE": "Active",
+            "INACTIVE": "Inactive"
+        },
+        "empty": "No data"
+    },
+    "applications_item": {
+        "status": "Status",
+        "register": "Register",
+        "un_register": "Unregister",
+        "detail": "Details"
+    }
+}

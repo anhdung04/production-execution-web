@@ -1,0 +1,20 @@
+{
+    "NSAccount": {
+        "EStatus": {
+            "ACTIVE": "Active",
+            "INACTIVE": "Inactive",
+            "LOCKED": "Locked"
+        },
+        "EType": {
+            "TENANT_MASTER": "Administrator",
+            "TENANT_USER": "Staff",
+            "CUSTOMER": "Customer"
+        }
+    },
+    "NSApplication": {
+        "ERegisterStatus": {
+            "UNREGISTERED": "Unregistered",
+            "REGISTERED": "Registered"
+        }
+    }
+}

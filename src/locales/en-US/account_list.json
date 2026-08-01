@@ -1,0 +1,60 @@
+{
+    "title": "Account List",
+    "lock_application": {
+        "title": "Lock Application",
+        "description": "Are you sure you want to unsubscribe the application {{username}}?"
+    },
+    "lock_account": {
+        "title": "Lock Account",
+        "description": "Are you sure you want to lock the account {{username}}?"
+    },
+    "unlock_account": {
+        "title": "Unlock Account",
+        "description": "Are you sure you want to unlock the account {{username}}?"
+    },
+    "account_table": {
+        "columns": {
+            "username": "Username",
+            "fullName": "Full Name",
+            "type": "Type",
+            "status": "Status",
+            "applications_registered": "Registered Applications",
+            "actions": "Actions"
+        },
+        "actions": {
+            "changePassword": "Change Password",
+            "lock": "Lock Account",
+            "unlock": "Unlock Account",
+            "selectApp": "Select Application"
+        }
+    },
+    "account_create_form": {
+        "title": "Add Account",
+        "fullName": "Full Name",
+        "username": "Username",
+        "password": "Password",
+        "type": "Type",
+        "status": "Status",
+        "error": {
+            "fullName": "Please enter full name",
+            "username": "Please enter username",
+            "password": "Please enter password",
+            "username.pattern": "Username can only contain lowercase letters and numbers"
+        }
+    },
+    "account_change_password_form": {
+        "title": "Change Password",
+        "fullName": "Full Name",
+        "username": "Username",
+        "newPassword": "New Password"
+    },
+    "account_select_app_form": {
+        "title": "Select Application"
+    },
+    "account_detail_app": {
+        "title": "Application Details"
+    },
+    "account_detail": {
+        "title": "Account Details"
+    }
+}

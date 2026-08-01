@@ -1,0 +1,29 @@
+/* @layer antd, editor; */
+
+/* simplebar */
+@import url(simplebar-react/dist/simplebar.min.css) layer(simplebar);
+
+@import 'tailwindcss/base';
+
+@import 'tailwindcss/components';
+
+@import 'tailwindcss/utilities';
+
+/* simplebar */
+@layer simplebar {
+  .simplebar-scrollbar::before {
+    background-color: #909399;
+  }
+
+  .simplebar-content {
+    height: 100%;
+  }
+}
+
+html.color-blind-mode {
+  @apply invert;
+}
+
+html.gray-mode {
+  @apply grayscale;
+}

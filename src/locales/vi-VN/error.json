@@ -1,0 +1,35 @@
+{
+    "tenant_account": {
+        "tenant_not_found": "Không tìm thấy tenant",
+        "username_exists": "Tên đăng nhập đã tồn tại",
+        "not_found": "Tài khoản tenant không tồn tại"
+    },
+    "application": {
+        "not_found": "Không tìm thấy ứng dụng",
+        "namespace_not_found": "Không tìm thấy namespace của ứng dụng",
+        "already_registered": "Ứng dụng đã được đăng ký",
+        "not_registered": "Ứng dụng chưa được đăng ký"
+    },
+    "auth_client": {
+        "error": {
+            "tenant_not_found": "Không tìm thấy tenant",
+            "invalid_redirect_uri": "Địa chỉ redirect không hợp lệ",
+            "invalid_client_credentials_or_redirect_uri": "Thông tin client không hợp lệ",
+            "account_not_active": "Tài khoản không hoạt động",
+            "invalid_password": "Mật khẩu không chính xác",
+            "account_not_register_application": "Tài khoản chưa đăng ký ứng dụng",
+            "account_not_found": "Tài khoản không tồn tại",
+            "email_not_match": "Email không khớp",
+            "expired": "Mã xác nhận đã hết hạn",
+            "password_not_match": "Mật khẩu không khớp"
+        },
+        "success": {
+            "reset_password": "Đặt lại mật khẩu thành công",
+            "forgot_password_success": "Gửi mã xác nhận thành công"
+        },
+        "account_type_not_allowed": "Loại tài khoản không hợp lệ",
+        "login": {
+            "error": "Lỗi đăng nhập"
+        }
+    }
+}

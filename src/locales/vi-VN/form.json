@@ -1,0 +1,73 @@
+{
+    "required": "Vui lòng nhập",
+    "length": "Chỉ hỗ trợ {{length}} ký tự",
+    "username": {
+        "required": "Vui lòng nhập tên đăng nhập",
+        "invalid": "Vui lòng nhập tên đăng nhập từ 4 đến 16 ký tự, hỗ trợ chữ cái, số, dấu gạch dưới và dấu gạch ngang",
+        "label": "Tên đăng nhập"
+    },
+    "password": {
+        "required": "Vui lòng nhập mật khẩu",
+        "invalid": "Mật khẩu phải có 8-16 ký tự và phải chứa chữ cái và số",
+        "pattern": "Mật khẩu phải có ít nhất 8 ký tự và viết hoa chữ cái đầu"
+    },
+    "code": {
+        "required": "Vui lòng nhập mã bảo mật"
+    },
+    "mobile": {
+        "required": "Vui lòng nhập số điện thoại di động",
+        "invalid": "Định dạng số điện thoại không chính xác"
+    },
+    "telephone": {
+        "required": "Vui lòng nhập số điện thoại cố định",
+        "invalid": "Định dạng số điện thoại cố định không chính xác"
+    },
+    "email": {
+        "required": "Vui lòng nhập email",
+        "invalid": "Định dạng email không chính xác"
+    },
+    "confirmPassword": {
+        "required": "Vui lòng nhập lại mật khẩu",
+        "invalid": "Mật khẩu không khớp"
+    },
+    "agree": {
+        "required": "Vui lòng đồng ý với chính sách bảo mật và điều khoản dịch vụ"
+    },
+    "alphanumeric": {
+        "required": "Vui lòng nhập chữ cái hoặc số",
+        "invalid": "Vui lòng chỉ nhập chữ cái hoặc số"
+    },
+    "unifiedSocialCreditCode": {
+        "required": "Vui lòng nhập Mã Tín dụng Xã hội Thống nhất",
+        "invalid": "Vui lòng nhập Mã Tín dụng Xã hội Thống nhất hợp lệ"
+    },
+    "fullname": {
+        "required": "Vui lòng nhập Họ và Tên",
+        "label": "Họ và Tên"
+    },
+    "phonenumber": {
+        "required": "Vui lòng nhập Số điện thoại",
+        "label": "Số điện thoại"
+    },
+    "avatar": {
+        "required": "Vui lòng chọn ảnh đại diện",
+        "label": "Ảnh đại diện",
+        "upload": "Tải ảnh lên"
+    },
+    "description": {
+        "label": "Mô tả"
+    },
+    "profile": {
+        "title": "Hồ sơ của tôi",
+        "description": "Cập nhật thông tin hồ sơ"
+    },
+    "newPassword": {
+        "required": "Vui lòng nhập mật khẩu mới",
+        "invalid": "Mật khẩu phải có 8-16 ký tự và phải chứa chữ cái và số"
+    },
+    "confirmNewPassword": {
+        "required": "Vui lòng nhập lại mật khẩu mới",
+        "invalid": "Mật khẩu không khớp",
+        "notMatch": "Mật khẩu mới không khớp"
+    }
+}

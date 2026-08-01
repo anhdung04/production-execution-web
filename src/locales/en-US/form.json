@@ -1,0 +1,64 @@
+{
+    "required": "Please enter",
+    "length": "Only supports {{length}} characters",
+    "username": {
+        "required": "Please enter a username",
+        "invalid": "Please enter a username between 4 and 16 characters, supporting letters, numbers, underscores, and hyphens",
+        "label": "Username"
+    },
+    "password": {
+        "required": "Please enter a password",
+        "invalid": "Password must be 8-16 characters and contain both letters and numbers",
+        "pattern": "Password must be at least 8 characters long and start with an uppercase letter"
+    },
+    "code": {
+        "required": "Please enter the security code"
+    },
+    "mobile": {
+        "required": "Please enter a mobile phone number",
+        "invalid": "Invalid mobile phone number format"
+    },
+    "telephone": {
+        "required": "Please enter a landline number",
+        "invalid": "Invalid landline number format"
+    },
+    "email": {
+        "required": "Please enter an email",
+        "invalid": "Invalid email format"
+    },
+    "confirmPassword": {
+        "required": "Please re-enter the password",
+        "invalid": "Passwords do not match"
+    },
+    "agree": {
+        "required": "Please agree to the privacy policy and terms of service"
+    },
+    "alphanumeric": {
+        "required": "Please enter letters or numbers",
+        "invalid": "Please enter only letters or numbers"
+    },
+    "unifiedSocialCreditCode": {
+        "required": "Please enter the Unified Social Credit Code",
+        "invalid": "Please enter a valid Unified Social Credit Code"
+    },
+    "fullname": {
+        "required": "Please enter your full name",
+        "label": "Full Name"
+    },
+    "phonenumber": {
+        "required": "Please enter a phone number",
+        "label": "Phone Number"
+    },
+    "avatar": {
+        "required": "Please select a profile picture",
+        "label": "Profile Picture",
+        "upload": "Upload Image"
+    },
+    "description": {
+        "label": "Description"
+    },
+    "profile": {
+        "title": "My Profile",
+        "description": "Update profile information"
+    }
+}
