@@ -35,7 +35,15 @@
         "settings": "Settings",
         "account": "Account Management",
         "listAccount": "Account List",
-        "applications": "Application Management"
+        "applications": "Application Management",
+        "organization": "Organization & Shifts",
+        "organizationHierarchy": "Plant Hierarchy",
+        "sites": "Sites",
+        "factories": "Factories",
+        "productionLines": "Production Lines",
+        "workCenters": "Work Centers",
+        "shifts": "Shifts",
+        "shiftCalendars": "Shift Calendars"
     },
     "table": {
         "action": "Action",

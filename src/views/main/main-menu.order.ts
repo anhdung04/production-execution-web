@@ -6,6 +6,7 @@
 
 export const MAIN_MENU_ORDER = {
   HOME: 10,
+  ORGANIZATION: 15,
   APPLICATIONS: 20,
   ACCOUNT: 30,
   DEMO: 40,

@@ -1,0 +1,121 @@
+{
+  "title": "Tổ chức & Ca kíp",
+  "hierarchy": {
+    "title": "Sơ đồ Cây Tổ chức",
+    "subtitle": "Trực quan hóa cấu trúc phân cấp ISA-95 (Site → Factory → Line → Work Center)",
+    "selectNode": "Chọn một đơn vị trên cây để xem chi tiết",
+    "noData": "Chưa có dữ liệu nhà xưởng",
+    "allSites": "Tất cả Địa điểm",
+    "siteCount": "Tổng số Địa điểm",
+    "factoryCount": "Tổng số Nhà máy",
+    "lineCount": "Tổng số Dây chuyền",
+    "workCenterCount": "Tổng số Trạm máy",
+    "shiftCount": "Tổng số Ca",
+    "quickAdd": "Thêm nhanh",
+    "nodeType": {
+      "site": "Địa điểm",
+      "factory": "Nhà máy",
+      "line": "Dây chuyền",
+      "workCenter": "Trạm máy"
+    }
+  },
+  "site": {
+    "title": "Quản lý Địa điểm (Site)",
+    "create": "Thêm Địa điểm",
+    "edit": "Sửa Địa điểm",
+    "code": "Mã Địa điểm",
+    "name": "Tên Địa điểm",
+    "timezone": "Múi giờ (IANA)",
+    "status": "Trạng thái",
+    "codePlaceholder": "VD: SITE-HCM",
+    "namePlaceholder": "VD: Nhà máy Khu vực TP.HCM",
+    "timezonePlaceholder": "Chọn múi giờ (VD: Asia/Ho_Chi_Minh)"
+  },
+  "factory": {
+    "title": "Quản lý Nhà máy (Factory)",
+    "create": "Thêm Nhà máy",
+    "edit": "Sửa Nhà máy",
+    "site": "Thuộc Địa điểm",
+    "code": "Mã Nhà máy",
+    "name": "Tên Nhà máy",
+    "status": "Trạng thái",
+    "codePlaceholder": "VD: FACTORY-01",
+    "namePlaceholder": "VD: Xưởng Chế biến Thực phẩm 01"
+  },
+  "line": {
+    "title": "Quản lý Dây chuyền (Production Line)",
+    "create": "Thêm Dây chuyền",
+    "edit": "Sửa Dây chuyền",
+    "factory": "Thuộc Nhà máy",
+    "code": "Mã Dây chuyền",
+    "name": "Tên Dây chuyền",
+    "status": "Trạng thái",
+    "codePlaceholder": "VD: LINE-01",
+    "namePlaceholder": "VD: Dây chuyền Nướng Bánh Tự Động"
+  },
+  "workCenter": {
+    "title": "Quản lý Trạm máy (Work Center)",
+    "create": "Thêm Trạm máy",
+    "edit": "Sửa Trạm máy",
+    "line": "Thuộc Dây chuyền",
+    "code": "Mã Trạm máy",
+    "name": "Tên Trạm máy",
+    "status": "Trạng thái",
+    "codePlaceholder": "VD: WC-MIX-01",
+    "namePlaceholder": "VD: Trạm Trộn Bột 01"
+  },
+  "shift": {
+    "title": "Quản lý Ca làm việc (Shift)",
+    "create": "Thêm Ca làm việc",
+    "edit": "Sửa Ca làm việc",
+    "workCenter": "Thuộc Trạm máy",
+    "code": "Mã Ca",
+    "name": "Tên Ca",
+    "startTime": "Giờ bắt đầu",
+    "endTime": "Giờ kết thúc",
+    "duration": "Thời lượng",
+    "crossesMidnight": "Ca qua đêm",
+    "crossesMidnightTag": "Qua đêm (Next Day)",
+    "sameDayTag": "Trong ngày",
+    "status": "Trạng thái",
+    "codePlaceholder": "VD: SHIFT-A",
+    "namePlaceholder": "VD: Ca sáng (06:00 - 14:00)"
+  },
+  "shiftCalendar": {
+    "title": "Lịch Ca & Năng lực Sản xuất (Shift Calendar)",
+    "upsert": "Cấu hình Lịch Ca",
+    "shift": "Ca làm việc",
+    "workingDate": "Ngày làm việc",
+    "capacityMinutes": "Năng lực khả dụng (Phút)",
+    "capacityHours": "Năng lực (Giờ)",
+    "note": "Ghi chú",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "maxDurationAlert": "Năng lực không được vượt quá thời lượng ca (tối đa {{max}} phút)",
+    "notePlaceholder": "Ghi chú lý do tăng ca, giảm ca, bảo dưỡng..."
+  },
+  "status": {
+    "active": "Hoạt động",
+    "inactive": "Ngưng hoạt động"
+  },
+  "validation": {
+    "codeRequired": "Vui lòng nhập mã",
+    "codePattern": "Mã chỉ chứa chữ hoa, số, dấu gạch ngang (-) hoặc gạch dưới (_)",
+    "nameRequired": "Vui lòng nhập tên",
+    "timezoneRequired": "Vui lòng chọn múi giờ",
+    "siteRequired": "Vui lòng chọn Địa điểm",
+    "factoryRequired": "Vui lòng chọn Nhà máy",
+    "lineRequired": "Vui lòng chọn Dây chuyền",
+    "workCenterRequired": "Vui lòng chọn Trạm máy",
+    "shiftRequired": "Vui lòng chọn Ca",
+    "workingDateRequired": "Vui lòng chọn ngày làm việc",
+    "timeRequired": "Vui lòng chọn thời gian",
+    "capacityRequired": "Vui lòng nhập số phút khả dụng",
+    "capacityPositive": "Số phút phải lớn hơn 0"
+  },
+  "message": {
+    "createSuccess": "Tạo mới thành công",
+    "updateSuccess": "Cập nhật thành công",
+    "upsertCalendarSuccess": "Cấu hình lịch ca thành công"
+  }
+}

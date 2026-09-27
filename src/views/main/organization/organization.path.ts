@@ -1,0 +1,8 @@
+export const ORGANIZATION_PATH = '/organization';
+export const ORGANIZATION_HIERARCHY_PATH = `${ORGANIZATION_PATH}/hierarchy`;
+export const ORGANIZATION_SITE_PATH = `${ORGANIZATION_PATH}/sites`;
+export const ORGANIZATION_FACTORY_PATH = `${ORGANIZATION_PATH}/factories`;
+export const ORGANIZATION_PRODUCTION_LINE_PATH = `${ORGANIZATION_PATH}/production-lines`;
+export const ORGANIZATION_WORK_CENTER_PATH = `${ORGANIZATION_PATH}/work-centers`;
+export const ORGANIZATION_SHIFT_PATH = `${ORGANIZATION_PATH}/shifts`;
+export const ORGANIZATION_SHIFT_CALENDAR_PATH = `${ORGANIZATION_PATH}/shift-calendars`;

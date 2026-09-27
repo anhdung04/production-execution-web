@@ -9,7 +9,7 @@
 
 import type { RouteObject } from 'react-router';
 import { LayoutRoot } from '~/layout';
-import { usePreferencesStore } from '~/store';
+import { usePreferencesStore } from '~/store/preferences/preferences.store';
 import { NProgress } from '~/utils';
 
 import { createBrowserRouter, createHashRouter } from 'react-router';

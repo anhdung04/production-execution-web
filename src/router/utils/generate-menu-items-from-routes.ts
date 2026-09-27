@@ -18,13 +18,23 @@ const allBasicIcons: { [key: string]: any } = basicIcons;
  * @returns Returns menu items array, array element type is MenuItemType
  */
 export function generateMenuItemsFromRoutes(routeList: AppRouteRecordRaw[]) {
+  if (!routeList || !Array.isArray(routeList)) {
+    return [];
+  }
   return routeList.reduce<MenuItemType[]>((acc, item) => {
+    if (!item) {
+      return acc;
+    }
     const label = item.handle?.title;
     const externalLink = item?.handle?.externalLink;
     const iconName = item?.handle?.icon;
 
+    if (!item.path || item?.handle?.hideInMenu) {
+      return acc;
+    }
+
     const menuItem: MenuItemType = {
-      key: item.path!,
+      key: item.path,
       label: externalLink
         ? createElement(
             Link,
@@ -59,9 +69,6 @@ export function generateMenuItemsFromRoutes(routeList: AppRouteRecordRaw[]) {
       if (noIndexRoute.length > 0) {
         menuItem.children = generateMenuItemsFromRoutes(noIndexRoute);
       }
-    }
-    if (item?.handle?.hideInMenu) {
-      return acc;
     }
     return [...acc, menuItem];
   }, []);
