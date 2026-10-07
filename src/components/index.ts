@@ -1,3 +1,4 @@
+export * from './access-control';
 export * from './antd-app';
 export * from './basic-button';
 export * from './basic-content';

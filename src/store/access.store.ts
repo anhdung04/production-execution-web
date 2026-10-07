@@ -28,10 +28,11 @@ const initialState: AccessState = {
 
 interface AccessAction {
   setAccessStore: (routes: AppRouteRecordRaw[]) => AccessState;
+  refreshMenu: () => void;
   reset: () => void;
 }
 
-export const useAccessStore = create<AccessState & AccessAction>(set => ({
+export const useAccessStore = create<AccessState & AccessAction>((set, get) => ({
   ...initialState,
 
   setAccessStore: routes => {
@@ -48,6 +49,12 @@ export const useAccessStore = create<AccessState & AccessAction>(set => ({
     };
     set(() => newState);
     return newState;
+  },
+
+  refreshMenu: () => {
+    const { routeList } = get();
+    const wholeMenus = generateMenuItemsFromRoutes(routeList || baseRoutes);
+    set({ wholeMenus });
   },
 
   reset: () => {

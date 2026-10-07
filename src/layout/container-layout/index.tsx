@@ -1,9 +1,11 @@
 import { RocketOutlined } from '@ant-design/icons';
 import { FloatButton, Grid, Watermark } from 'antd';
 import { useEffect, useMemo } from 'react';
+import { Navigate } from 'react-router';
 
 import { useDeviceType } from '~/hooks';
 import { usePreferencesStore, useTabsStore } from '~/store';
+import { useAccountStore } from '~/store/account.store';
 import { cn } from '~/utils';
 
 import { ELEMENT_ID_MAIN_CONTENT } from '../constants';
@@ -22,6 +24,9 @@ import { BreadcrumbViews, Logo } from '../widgets';
 const { useBreakpoint } = Grid;
 
 export default function ContainerLayout() {
+  const token = useAccountStore(state => state.token);
+  const isInitialized = useAccountStore(state => state.isInitialized);
+
   const screens = useBreakpoint();
   const {
     isTopNav,
@@ -57,7 +62,7 @@ export default function ContainerLayout() {
       /* Mobile */
       setPreferences('sidebarCollapsed', false);
     }
-  }, [screens]);
+  }, [screens, setPreferences]);
 
   const sidebarEnableState = useMemo(() => !isTopNav && sidebarEnable, [isTopNav, sidebarEnable]);
   const computedSidebarWidth = useMemo(() => {
@@ -74,7 +79,6 @@ export default function ContainerLayout() {
     }
     return 0;
   }, [
-    // Mobile
     isMobile,
     isMaximize,
     isTwoColumnNav,
@@ -84,6 +88,11 @@ export default function ContainerLayout() {
     sideCollapsedWidth,
     firstColumnWidthInTwoColumnNavigation,
   ]);
+
+  // Nếu chưa đăng nhập hoặc đã đăng xuất -> Tự động chuyển hướng về trang /login
+  if (isInitialized && !token) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <Watermark content={watermark ? watermarkContent : ''}>
