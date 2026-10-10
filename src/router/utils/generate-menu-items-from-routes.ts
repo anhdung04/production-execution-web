@@ -8,6 +8,8 @@ import * as antdIcons from '@ant-design/icons';
 import { createElement } from 'react';
 import { Link } from 'react-router';
 
+import { useAccountStore } from '~/store/account.store';
+
 const allAntdIcons: { [key: string]: any } = antdIcons;
 const allBasicIcons: { [key: string]: any } = basicIcons;
 
@@ -18,13 +20,35 @@ const allBasicIcons: { [key: string]: any } = basicIcons;
  * @returns Returns menu items array, array element type is MenuItemType
  */
 export function generateMenuItemsFromRoutes(routeList: AppRouteRecordRaw[]) {
+  if (!routeList || !Array.isArray(routeList)) {
+    return [];
+  }
   return routeList.reduce<MenuItemType[]>((acc, item) => {
+    if (!item) {
+      return acc;
+    }
     const label = item.handle?.title;
     const externalLink = item?.handle?.externalLink;
     const iconName = item?.handle?.icon;
 
+    if (!item.path || item?.handle?.hideInMenu) {
+      return acc;
+    }
+
+    // Permission and role filter
+    const requiredRoles = item?.handle?.roles;
+    const requiredPermissions = item?.handle?.permissions;
+    if (requiredRoles && requiredRoles.length > 0) {
+      const hasRole = useAccountStore.getState().hasRole(requiredRoles);
+      if (!hasRole) return acc;
+    }
+    if (requiredPermissions && requiredPermissions.length > 0) {
+      const hasScope = useAccountStore.getState().hasAnyScope(requiredPermissions);
+      if (!hasScope) return acc;
+    }
+
     const menuItem: MenuItemType = {
-      key: item.path!,
+      key: item.path,
       label: externalLink
         ? createElement(
             Link,
@@ -59,9 +83,6 @@ export function generateMenuItemsFromRoutes(routeList: AppRouteRecordRaw[]) {
       if (noIndexRoute.length > 0) {
         menuItem.children = generateMenuItemsFromRoutes(noIndexRoute);
       }
-    }
-    if (item?.handle?.hideInMenu) {
-      return acc;
     }
     return [...acc, menuItem];
   }, []);

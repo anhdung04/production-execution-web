@@ -1,0 +1,85 @@
+{
+    "title": "Kế hoạch & Điều độ Sản xuất",
+    "orders": {
+        "title": "Quản lý Lệnh sản xuất (Production Orders)",
+        "orderNo": "Mã Lệnh PO",
+        "statusLabel": "Trạng thái",
+        "recipe": "Công thức áp dụng",
+        "recipeVersion": "Phiên bản Recipe",
+        "itemCode": "Sản phẩm đầu ra",
+        "plannedQty": "Sản lượng Kế hoạch",
+        "uom": "Đơn vị tính",
+        "organization": "Dây chuyền / Ca",
+        "finishedLot": "Lô thành phẩm",
+        "frozenStatus": "Đóng băng (Frozen)",
+        "assignedHierarchy": "Cơ cấu Nhà máy đã gán",
+        "unassigned": "Chưa gán dây chuyền / ca",
+        "releasedAt": "Thời gian Release",
+        "contentHash": "Recipe Hash Snapshot",
+        "createBtn": "Tạo Lệnh sản xuất (PO)",
+        "createTitle": "Tạo mới Lệnh sản xuất (Production Order)",
+        "assignTitle": "Gán Cơ cấu Nhà máy cho Lệnh",
+        "batchSize": "Kích thước Mẻ (Batch Size) - Tự động chia mẻ",
+        "plannedStart": "Thời gian bắt đầu dự kiến",
+        "plannedEnd": "Thời gian kết thúc dự kiến",
+        "detailTitle": "Chi tiết Lệnh sản xuất",
+        "confirmRelease": "Phát hành lệnh sản xuất này tới SCADA? (Yêu cầu 100% Batches đã xếp lịch)",
+        "batchNumber": "Mã Mẻ (Batch No)",
+        "batchStatus": "Trạng thái Mẻ",
+        "qcStatus": "Trạng thái QC",
+        "planQty": "SL Kế hoạch",
+        "actualQty": "Đã thực hiện",
+        "lineNo": "Line #",
+        "itemName": "Tên vật tư",
+        "lineType": "Phân loại",
+        "scrapPercent": "Phế hao",
+        "seq": "Thứ tự",
+        "opCode": "Mã công đoạn",
+        "opName": "Tên công đoạn",
+        "workCenter": "Work Center",
+        "setupMin": "Setup (m)",
+        "runMin": "Run (m)",
+        "batchId": "Mã Mẻ (Batch ID)",
+        "plannedMinutes": "Thời lượng (phút)",
+        "tab": {
+            "batches": "Danh sách Mẻ (Batches)",
+            "materials": "Snapshot Định mức Vật tư (BOM)",
+            "operations": "Snapshot Công đoạn (Routing)",
+            "schedules": "Lịch điều độ Ca"
+        },
+        "status": {
+            "draft": "Bản thảo (DRAFT)",
+            "released": "Đã phát hành (RELEASED)",
+            "inProgress": "Đang sản xuất (IN_PROGRESS)",
+            "completed": "Hoàn thành (COMPLETED)",
+            "cancelled": "Đã hủy (CANCELLED)"
+        },
+        "action": {
+            "assign": "Gán Tổ chức",
+            "release": "Release Lệnh"
+        },
+        "message": {
+            "createSuccess": "Tạo Lệnh sản xuất thành công!",
+            "assignSuccess": "Gán cơ cấu tổ chức thành công!",
+            "releaseSuccess": "Release Lệnh sản xuất thành công!"
+        }
+    },
+    "scheduling": {
+        "title": "Bảng Điều độ Sản xuất & Lịch ca",
+        "scheduleBtn": "Xếp lịch cho Mẻ (Assign Batch)",
+        "selectLine": "Chọn Dây chuyền sản xuất:",
+        "dateRange": "Khoảng ngày tra cứu:",
+        "batchNo": "Mã Mẻ (Batch No)",
+        "status": "Trạng thái Lịch",
+        "timeWindow": "Khung giờ Kế hoạch",
+        "duration": "Thời lượng",
+        "modalTitle": "Gán Mẻ vào Lịch Ca Sản Xuất",
+        "selectBatch": "Chọn Mẻ cần xếp lịch (Batch)",
+        "selectShift": "Ca làm việc (Shift)",
+        "workingDate": "Ngày sản xuất (YYYY-MM-DD)",
+        "timeRange": "Khung giờ bắt đầu & kết thúc dự kiến",
+        "message": {
+            "success": "Lập lịch điều độ cho mẻ thành công!"
+        }
+    }
+}

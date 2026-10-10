@@ -12,6 +12,7 @@ import { ANT_DESIGN_LOCALE } from '~/locales';
 import 'dayjs/locale/vi';
 import { router } from './router';
 import { customAntdDarkTheme, customAntdLightTheme } from './styles/theme/antd/antd-theme';
+import { useAccountStore } from '~/store/account.store';
 
 export default function App() {
   const { i18n } = useTranslation();
@@ -31,6 +32,10 @@ export default function App() {
   } = usePreferences();
 
   useScrollToHash();
+
+  useEffect(() => {
+    useAccountStore.getState().initAuth();
+  }, []);
 
   /**
    * ant design internationalization

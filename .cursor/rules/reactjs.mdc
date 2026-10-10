@@ -1,0 +1,73 @@
+---
+alwaysApply: true
+---
+
+# MES Admin - Quy tắc Cursor & AI Assistant
+
+## 🏗️ Tổng quan kiến trúc dự án
+
+Đây là ứng dụng web quản trị điều hành sản xuất (Manufacturing Execution System - MES) được xây dựng với:
+
+- **Frontend**: React 18, TypeScript, Ant Design 5, Vite 7 (SWC)
+- **Quản lý state**: Zustand 5
+- **Data Fetching**: TanStack React Query 5 + Axios
+- **Routing**: React Router v7 (`lazy()`, file-based glob `*.routes.ts`)
+- **Styling**: Ant Design Design Tokens + Tailwind CSS 3 + Less
+- **Đa ngôn ngữ**: react-i18next (`$t()`)
+- **Base Components**: `StandardListLayout`, `BaseCard`, `BaseTable`, `BaseFilter`, `BaseModal`, `EnhancedSelect`
+- **URL State Sync**: `useListQuerySync`, `useListQueryInitialValues`
+
+## 📁 Quy tắc cấu trúc thư mục
+
+```
+src/
+├── @core/           # Utilities và network layer cốt lõi (http-client.ts)
+├── api/             # Lớp API theo MES domain (catalog, scheduling, recipe, production, quality...)
+│   └── {domain}/    # index.ts (class bọc rootApiConnector) và types.ts (DTOs)
+├── components/      # UI components tái sử dụng (BaseTable, BaseFilter, BaseModal, {domain}-select...)
+├── connectors/      # rootApiConnector (kết nối mes-api)
+├── hooks/           # Custom React hooks (useAccess, useMasterData, useScreenSize...)
+├── layout/          # ContainerLayout, Header, Sidebar, TabBar
+├── locales/         # Files đa ngôn ngữ (vi-VN, en-US, ja-JP)
+├── router/          # Cấu hình routing & types (AppRouteRecordRaw)
+├── store/           # Quản lý state Zustand (auth, account, access, tabs, preferences)
+├── styles/          # Styles toàn cục và Ant Design token overrides
+├── types/           # Định nghĩa TypeScript dùng chung
+├── utils/           # Utility functions (navigation-abort, request helper)
+└── views/           # Page components theo phân hệ MES
+    ├── @core/       # Trang xác thực (login, 404, 500)
+    └── main/        # Phân hệ MES chính (catalog, production, recipe, quality, scheduling...)
+```
+
+## 🎯 Tiêu chuẩn coding bắt buộc (MES Admin Standards)
+
+### 1. Quy tắc đặt tên file
+- **Components**: PascalCase (ví dụ: `ProductionOrderTable.tsx`, `BaseTable.tsx`)
+- **Hooks**: camelCase với prefix `use` (ví dụ: `useProductionOrder.ts`, `useWorkCenterMasterData.ts`)
+- **Routes & Paths**: kebab-case với postfix (ví dụ: `production.routes.ts`, `production.path.ts`)
+- **Types / DTOs**: PascalCase trong `types.ts` (ví dụ: `IProductionOrder`, `CreateProductionOrderDto`)
+
+### 2. Cấu trúc Module Màn hình (`views/main/{domain}/{feature}/`)
+- `index.tsx`: Component màn hình chính dùng `StandardListLayout` + `BaseFilter` + `BaseTable` + URL Sync
+- `components/{Feature}Modals.tsx`: Modal tạo/sửa dùng `forwardRef` + `useImperativeHandle`
+- `hooks/use{Feature}.ts`: Xử lý fetch dữ liệu, phân trang, mutations
+- `hooks/use{Feature}FilterConfig.ts`: Khai báo các field lọc của `BaseFilter` (dùng `SELECT_LAZY` cho master data)
+- `constants/columns.tsx`: Cột của bảng dữ liệu
+
+### 3. Action Buttons trong Table
+- Luôn wrap bằng `<Space size="small">`
+- Mỗi action button có `<Tooltip title="...">`
+- Button `size="small"` và icon Ant Design trực quan
+- Bảo vệ các hành động nhạy cảm bằng `checkPermission(NSPermissionConfig.PERMISSION_CODES.XXX)`
+
+### 4. Theme & Không Hardcode Màu
+- Luôn trích xuất màu từ `theme.useToken()` của Ant Design.
+- **Không bao giờ hardcode mã màu HEX/RGB cố định** (như `#fff`, `#000`, `#1890ff`) để bảo toàn khả năng Dark/Light Mode.
+
+### 5. Đa ngôn ngữ (i18n)
+- Tất cả nhãn hiển thị cho người dùng phải bọc qua `$t('mes.feature.key')` hoặc `useTranslation()`.
+
+### 6. Scope & Domain Rule
+- Nghiệp vụ của dự án này tuyệt đối là **MES (Manufacturing Execution System)**.
+- Khớp nối chính xác endpoint và payload với `mes-api` (`/api/client/...`).
+- Tuân thủ Source-of-Truth theo `E:\MES\AGENTS.md`.

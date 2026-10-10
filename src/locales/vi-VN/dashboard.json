@@ -1,0 +1,88 @@
+{
+  "title": "Bảng Điều Hành Sản Xuất MES",
+  "subtitle": "Giám sát thời gian thực tiến độ sản xuất, tình trạng lệnh, mẻ, nguyên liệu và kiểm soát chất lượng",
+  "autoRefresh": "Tự động làm mới",
+  "refreshNow": "Làm mới ngay",
+  "serverTime": "Thời gian máy chủ",
+  "live": "Thời gian thực",
+  "kpi": {
+    "todayOutput": "Sản Lượng Hôm Nay",
+    "todayOutputDesc": "Kế hoạch: {{plan}} | Tỷ lệ đạt: {{pct}}%",
+    "goodVsReject": "Đạt: {{good}} | Lỗi: {{reject}} | Phế: {{scrap}}",
+    "productionOrders": "Lệnh Sản Xuất",
+    "ordersSummary": "Đang chạy: {{inProgress}} | Đã phát hành: {{released}} | Tổng: {{total}}",
+    "activeBatches": "Mẻ Đang Hoạt Động",
+    "batchesSummary": "Đang chạy: {{running}} | Tạm dừng: {{paused}} | Tạm giữ: {{hold}}",
+    "alerts": "Cảnh Báo & Ngoại Lệ",
+    "alertsSummary": "Chờ duyệt: {{approvals}} | QC Hold: {{holds}} | Outbox Lỗi: {{errors}}",
+    "oee": "Chỉ Số OEE Toàn Nhà Máy",
+    "oeeDesc": "Availability x Performance x Quality",
+    "oeeStatus": "Cần kết nối luồng sự kiện SCADA liên tục để tính toán thời gian thực"
+  },
+  "orders": {
+    "title": "Trạng Thái Lệnh Sản Xuất",
+    "status": {
+      "draft": "Dự thảo",
+      "released": "Đã phát hành",
+      "inProgress": "Đang thực hiện",
+      "completed": "Hoàn thành",
+      "cancelled": "Đã hủy"
+    },
+    "recent": "Lệnh Sản Xuất Gần Đây",
+    "orderNo": "Mã Lệnh",
+    "recipe": "Công thức / Phiên bản",
+    "plannedQty": "Sản lượng Kế hoạch",
+    "line": "Dây chuyền / Trạm",
+    "startDate": "Bắt đầu KH",
+    "noOrders": "Không có lệnh sản xuất nào"
+  },
+  "batches": {
+    "title": "Mẻ Sản Xuất Đang Chạy (Shop Floor)",
+    "batchNumber": "Mã Mẻ",
+    "orderNo": "Thuộc Lệnh",
+    "planQty": "Kế hoạch",
+    "actualQty": "Thực tế",
+    "progress": "Tiến độ",
+    "status": "Trạng thái Vận hành",
+    "qcStatus": "Trạng thái QC",
+    "updated": "Cập nhật lần cuối",
+    "noActive": "Hiện tại không có mẻ nào đang chạy trên xưởng"
+  },
+  "materials": {
+    "title": "Chuẩn Bị Nguyên Vật Liệu",
+    "requests": "Yêu Cầu Cấp Liệu (Material Requests)",
+    "lots": "Tồn Kho Theo Lô (Inventory Lots)",
+    "submitted": "Chờ duyệt cấp liệu",
+    "approved": "Đã duyệt / Sẵn sàng cấp",
+    "availableLots": "Lô sẵn sàng cấp phát",
+    "holdLots": "Lô đang bị tạm giữ",
+    "expiredLots": "Lô đã hết hạn"
+  },
+  "quality": {
+    "title": "Kiểm Soát Chất Lượng (Quality & QC)",
+    "inspections": "Kiểm Tra Chất Lượng (Inspections)",
+    "passed": "Đạt chuẩn (Pass)",
+    "failed": "Không đạt (Fail)",
+    "inProgress": "Đang kiểm nghiệm",
+    "holds": "Mẻ / Lô Bị Tạm Giữ (QC Hold)",
+    "pendingNc": "Sự cố chất lượng chờ xử lý (NCR)"
+  },
+  "alertsSection": {
+    "title": "Trung Tâm Ngoại Lệ & Hành Động Khẩn",
+    "pendingApprovals": "Yêu Cầu Chờ Phê Duyệt",
+    "qcHolds": "Cảnh Báo Tạm Giữ Chất Lượng",
+    "outboxErrors": "Lỗi Điều Phối Sự Kiện Outbox",
+    "noAlerts": "Hệ thống vận hành ổn định, không có cảnh báo nào cần xử lý",
+    "type": "Loại phê duyệt",
+    "requestedBy": "Người yêu cầu",
+    "requestedAt": "Thời gian gửi"
+  },
+  "capacity": {
+    "title": "Năng Lực & Phân Cấp Nhà Xưởng (ISA-95)",
+    "sites": "Cơ sở",
+    "factories": "Nhà xưởng",
+    "lines": "Dây chuyền",
+    "workCenters": "Trạm sản xuất",
+    "todayCapacity": "Công suất ca khả dụng hôm nay"
+  }
+}

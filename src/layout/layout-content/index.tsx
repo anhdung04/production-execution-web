@@ -65,7 +65,7 @@ export default function LayoutContent() {
       return Object.keys(flatRouteList);
     }
     return Object.entries(flatRouteList).reduce<string[]>((acc, [key, value]) => {
-      if (value.handle.keepAlive === false) {
+      if (value?.handle?.keepAlive === false) {
         acc.push(key);
       }
       return acc;

@@ -8,7 +8,11 @@ export function flattenRoutes(routes: AppRouteRecordRaw[]) {
   const result: Record<string, AppRouteRecordRaw> = {};
 
   function traverse(items: AppRouteRecordRaw[], parent?: AppRouteRecordRaw) {
+    if (!items || !Array.isArray(items)) {
+      return;
+    }
     items.forEach(item => {
+      if (!item) return;
       if (item.index && parent?.path) {
         result[`${parent.path}/`] = item;
       }

@@ -1,0 +1,85 @@
+{
+    "title": "Production Planning & Scheduling",
+    "orders": {
+        "title": "Production Orders Management",
+        "orderNo": "PO Number",
+        "statusLabel": "Status",
+        "recipe": "Recipe Applied",
+        "recipeVersion": "Recipe Version",
+        "itemCode": "Output Item",
+        "plannedQty": "Planned Quantity",
+        "uom": "UOM",
+        "organization": "Line / Shift",
+        "finishedLot": "Finished Lot No",
+        "frozenStatus": "Frozen",
+        "assignedHierarchy": "Assigned Plant Hierarchy",
+        "unassigned": "Unassigned",
+        "releasedAt": "Released At",
+        "contentHash": "Recipe Hash Snapshot",
+        "createBtn": "Create Production Order",
+        "createTitle": "Create New Production Order",
+        "assignTitle": "Assign Plant Hierarchy to Order",
+        "batchSize": "Batch Size (Auto split into batches)",
+        "plannedStart": "Planned Start Time",
+        "plannedEnd": "Planned End Time",
+        "detailTitle": "Production Order Detail",
+        "confirmRelease": "Release this production order to SCADA? (Requires 100% batches scheduled)",
+        "batchNumber": "Batch No",
+        "batchStatus": "Batch Status",
+        "qcStatus": "QC Status",
+        "planQty": "Planned Qty",
+        "actualQty": "Completed Output",
+        "lineNo": "Line #",
+        "itemName": "Item Name",
+        "lineType": "Line Type",
+        "scrapPercent": "Scrap (%)",
+        "seq": "Seq #",
+        "opCode": "Operation Code",
+        "opName": "Operation Name",
+        "workCenter": "Work Center",
+        "setupMin": "Setup (min)",
+        "runMin": "Run (min)",
+        "batchId": "Batch ID",
+        "plannedMinutes": "Duration (min)",
+        "tab": {
+            "batches": "Batches",
+            "materials": "BOM Snapshot",
+            "operations": "Routing Snapshot",
+            "schedules": "Shift Schedules"
+        },
+        "status": {
+            "draft": "DRAFT",
+            "released": "RELEASED",
+            "inProgress": "IN_PROGRESS",
+            "completed": "COMPLETED",
+            "cancelled": "CANCELLED"
+        },
+        "action": {
+            "assign": "Assign Org",
+            "release": "Release Order"
+        },
+        "message": {
+            "createSuccess": "Production order created successfully!",
+            "assignSuccess": "Plant hierarchy assigned successfully!",
+            "releaseSuccess": "Production order released successfully!"
+        }
+    },
+    "scheduling": {
+        "title": "Production Scheduling Board",
+        "scheduleBtn": "Assign Batch to Shift",
+        "selectLine": "Select Production Line:",
+        "dateRange": "Date Range:",
+        "batchNo": "Batch No",
+        "status": "Schedule Status",
+        "timeWindow": "Planned Time Window",
+        "duration": "Duration",
+        "modalTitle": "Assign Batch to Shift Calendar",
+        "selectBatch": "Select Batch to Schedule",
+        "selectShift": "Shift",
+        "workingDate": "Working Date (YYYY-MM-DD)",
+        "timeRange": "Planned Start & End Time",
+        "message": {
+            "success": "Batch scheduled successfully!"
+        }
+    }
+}

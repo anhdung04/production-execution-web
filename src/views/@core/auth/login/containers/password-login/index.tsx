@@ -13,7 +13,8 @@ const FORM_INITIAL_VALUES = {
 };
 
 export const PasswordLogin = () => {
-  const { loading, passwordLoginForm, contextLoadingHolder, t } = usePasswordLogin();
+  const { loading, passwordLoginForm, contextLoadingHolder, handleLogin, t } =
+    usePasswordLogin();
   const { setFormMode } = useContext(FormModeContext);
   return (
     <>
@@ -23,10 +24,18 @@ export const PasswordLogin = () => {
           {t('authority.welcomeBack')}
           &nbsp; 👏
         </h2>
-        <p className="lg:text-base text-sm text-colorTextSecondary">{t('authority.loginDescription')}</p>
+        <p className="lg:text-base text-sm text-colorTextSecondary">
+          {t('authority.loginDescription')}
+        </p>
       </Space>
 
-      <Form name="passwordLoginForm" form={passwordLoginForm} layout="vertical" initialValues={FORM_INITIAL_VALUES}>
+      <Form
+        name="passwordLoginForm"
+        form={passwordLoginForm}
+        layout="vertical"
+        initialValues={FORM_INITIAL_VALUES}
+        onFinish={handleLogin}
+      >
         <Form.Item label={t('authority.username')} name="username" rules={USERNAME_RULES(t)}>
           <Input placeholder={t('form.username.required')} />
         </Form.Item>

@@ -1,0 +1,88 @@
+{
+  "title": "MES Manufacturing Operations Dashboard",
+  "subtitle": "Real-time visibility into production progress, orders, active batches, material readiness, and quality control",
+  "autoRefresh": "Auto Refresh",
+  "refreshNow": "Refresh Now",
+  "serverTime": "Server Time",
+  "live": "LIVE",
+  "kpi": {
+    "todayOutput": "Output Today",
+    "todayOutputDesc": "Plan: {{plan}} | Target: {{pct}}%",
+    "goodVsReject": "Good: {{good}} | Reject: {{reject}} | Scrap: {{scrap}}",
+    "productionOrders": "Production Orders",
+    "ordersSummary": "Running: {{inProgress}} | Released: {{released}} | Total: {{total}}",
+    "activeBatches": "Active Batches",
+    "batchesSummary": "Running: {{running}} | Paused: {{paused}} | Hold: {{hold}}",
+    "alerts": "Alerts & Exceptions",
+    "alertsSummary": "Pending Approvals: {{approvals}} | QC Holds: {{holds}} | Outbox Errors: {{errors}}",
+    "oee": "Overall Equipment Effectiveness (OEE)",
+    "oeeDesc": "Availability x Performance x Quality",
+    "oeeStatus": "Requires continuous SCADA machine event telemetry for real-time calculation"
+  },
+  "orders": {
+    "title": "Production Orders Status",
+    "status": {
+      "draft": "Draft",
+      "released": "Released",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "recent": "Recent Production Orders",
+    "orderNo": "Order No",
+    "recipe": "Recipe / Version",
+    "plannedQty": "Planned Qty",
+    "line": "Line / Work Center",
+    "startDate": "Planned Start",
+    "noOrders": "No production orders found"
+  },
+  "batches": {
+    "title": "Active Shop Floor Batches",
+    "batchNumber": "Batch No",
+    "orderNo": "Order",
+    "planQty": "Plan",
+    "actualQty": "Actual",
+    "progress": "Progress",
+    "status": "Operational Status",
+    "qcStatus": "QC Status",
+    "updated": "Last Updated",
+    "noActive": "No active batches currently running on shop floor"
+  },
+  "materials": {
+    "title": "Material Preparation Status",
+    "requests": "Material Requests",
+    "lots": "Inventory Lots",
+    "submitted": "Pending Approval",
+    "approved": "Approved / Ready for Issue",
+    "availableLots": "Available Lots",
+    "holdLots": "Lots on Hold",
+    "expiredLots": "Expired Lots"
+  },
+  "quality": {
+    "title": "Quality Control & Compliance",
+    "inspections": "Inspections",
+    "passed": "Passed",
+    "failed": "Failed",
+    "inProgress": "In Progress",
+    "holds": "Active QC Holds",
+    "pendingNc": "Pending Non-Conformances (NCR)"
+  },
+  "alertsSection": {
+    "title": "Exceptions & Immediate Actions",
+    "pendingApprovals": "Pending Approvals",
+    "qcHolds": "Quality Hold Alerts",
+    "outboxErrors": "Outbox Dispatch Errors",
+    "noAlerts": "Operations running smoothly, zero urgent exceptions",
+    "type": "Approval Type",
+    "requestedBy": "Requested By",
+    "requestedAt": "Requested At"
+  },
+  "capacity": {
+    "title": "Plant Capacity & Hierarchy (ISA-95)",
+    "sites": "Sites",
+    "factories": "Factories",
+    "lines": "Lines",
+    "workCenters": "Work Centers",
+    "todayCapacity": "Available Shift Capacity Today"
+  }
+}

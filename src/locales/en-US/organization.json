@@ -1,0 +1,121 @@
+{
+  "title": "Organization & Shifts",
+  "hierarchy": {
+    "title": "Organization Hierarchy Tree",
+    "subtitle": "ISA-95 Plant Hierarchy Visualization (Site → Factory → Line → Work Center)",
+    "selectNode": "Select an organization unit to view details",
+    "noData": "No organization data available",
+    "allSites": "All Sites",
+    "siteCount": "Total Sites",
+    "factoryCount": "Total Factories",
+    "lineCount": "Total Lines",
+    "workCenterCount": "Total Work Centers",
+    "shiftCount": "Total Shifts",
+    "quickAdd": "Quick Add",
+    "nodeType": {
+      "site": "Site",
+      "factory": "Factory",
+      "line": "Production Line",
+      "workCenter": "Work Center"
+    }
+  },
+  "site": {
+    "title": "Site Management",
+    "create": "Create Site",
+    "edit": "Edit Site",
+    "code": "Site Code",
+    "name": "Site Name",
+    "timezone": "Timezone (IANA)",
+    "status": "Status",
+    "codePlaceholder": "e.g. SITE-HCM",
+    "namePlaceholder": "e.g. Ho Chi Minh Plant Campus",
+    "timezonePlaceholder": "Select timezone (e.g. Asia/Ho_Chi_Minh)"
+  },
+  "factory": {
+    "title": "Factory Management",
+    "create": "Create Factory",
+    "edit": "Edit Factory",
+    "site": "Site",
+    "code": "Factory Code",
+    "name": "Factory Name",
+    "status": "Status",
+    "codePlaceholder": "e.g. FACTORY-01",
+    "namePlaceholder": "e.g. Main Bakery Plant 01"
+  },
+  "line": {
+    "title": "Production Line Management",
+    "create": "Create Production Line",
+    "edit": "Edit Production Line",
+    "factory": "Factory",
+    "code": "Line Code",
+    "name": "Line Name",
+    "status": "Status",
+    "codePlaceholder": "e.g. LINE-01",
+    "namePlaceholder": "e.g. Automatic Baking Line 01"
+  },
+  "workCenter": {
+    "title": "Work Center Management",
+    "create": "Create Work Center",
+    "edit": "Edit Work Center",
+    "line": "Production Line",
+    "code": "Work Center Code",
+    "name": "Work Center Name",
+    "status": "Status",
+    "codePlaceholder": "e.g. WC-MIX-01",
+    "namePlaceholder": "e.g. Mixing Station 01"
+  },
+  "shift": {
+    "title": "Shift Management",
+    "create": "Create Shift",
+    "edit": "Edit Shift",
+    "workCenter": "Work Center",
+    "code": "Shift Code",
+    "name": "Shift Name",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "duration": "Duration",
+    "crossesMidnight": "Crosses Midnight",
+    "crossesMidnightTag": "Overnight (Next Day)",
+    "sameDayTag": "Same Day",
+    "status": "Status",
+    "codePlaceholder": "e.g. SHIFT-A",
+    "namePlaceholder": "e.g. Morning Shift (06:00 - 14:00)"
+  },
+  "shiftCalendar": {
+    "title": "Shift Calendar & Capacity",
+    "upsert": "Configure Shift Calendar",
+    "shift": "Shift",
+    "workingDate": "Working Date",
+    "capacityMinutes": "Available Capacity (Mins)",
+    "capacityHours": "Capacity (Hours)",
+    "note": "Note",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "maxDurationAlert": "Capacity cannot exceed shift duration (max {{max}} mins)",
+    "notePlaceholder": "Overtime, reduction, or maintenance notes..."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "validation": {
+    "codeRequired": "Please enter code",
+    "codePattern": "Code must contain only uppercase letters, numbers, dash (-), or underscore (_)",
+    "nameRequired": "Please enter name",
+    "timezoneRequired": "Please select timezone",
+    "siteRequired": "Please select Site",
+    "factoryRequired": "Please select Factory",
+    "lineRequired": "Please select Production Line",
+    "workCenterRequired": "Please select Work Center",
+    "shiftRequired": "Please select Shift",
+    "workingDateRequired": "Please select working date",
+    "timeRequired": "Please select time",
+    "capacityRequired": "Please enter capacity in minutes",
+    "capacityPositive": "Capacity must be greater than 0"
+  },
+  "message": {
+    "createSuccess": "Created successfully",
+    "updateSuccess": "Updated successfully",
+    "upsertCalendarSuccess": "Shift calendar saved successfully"
+  }
+}

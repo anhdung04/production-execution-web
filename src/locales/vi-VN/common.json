@@ -35,7 +35,15 @@
         "settings": "Cài đặt",
         "account": "Quản lý Tài khoản",
         "listAccount": "Danh sách Tài khoản",
-        "applications": "Quản lý ứng dụng"
+        "applications": "Quản lý ứng dụng",
+        "organization": "Tổ chức & Ca kíp",
+        "organizationHierarchy": "Cây Cấu trúc Xưởng",
+        "sites": "Địa điểm (Site)",
+        "factories": "Nhà máy (Factory)",
+        "productionLines": "Dây chuyền (Line)",
+        "workCenters": "Trạm máy (Work Center)",
+        "shifts": "Ca làm việc (Shift)",
+        "shiftCalendars": "Lịch Ca & Năng lực"
     },
     "table": {
         "action": "Hành động",

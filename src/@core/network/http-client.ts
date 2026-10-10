@@ -32,17 +32,85 @@ export interface IRequestConfig<TDataRequest = any> extends IRequestConfigBase<T
 
 const HttpClient = (baseConfig: IHttpClientConfig) => {
   const { beforeRequest, handleError, handleResponse, ...configInit } = baseConfig;
+  let isRefreshing = false;
+  let failedQueue: Array<{
+    resolve: (value?: any) => void;
+    reject: (reason?: any) => void;
+  }> = [];
+
+  const processQueue = (error: any, token: string | null = null) => {
+    failedQueue.forEach(prom => {
+      if (error) {
+        prom.reject(error);
+      } else {
+        prom.resolve(token);
+      }
+    });
+    failedQueue = [];
+  };
+
   const initApi = () => {
     const api = axios.create(configInit);
     api.interceptors.request.use(async config => {
       return beforeRequest(config);
     });
-    // api.interceptors.response.use(
-    //     (response) => {
-    //         return response.data
-    //     },
-    //     (error) => Promise.reject(error)
-    // );
+
+    api.interceptors.response.use(
+      response => response,
+      async (error: AxiosError) => {
+        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+
+        if (!error.response || error.response.status !== 401 || !originalRequest) {
+          return Promise.reject(error);
+        }
+
+        const requestUrl = originalRequest.url || '';
+        // Không retry nếu chính endpoint auth/login hoặc auth/refresh bị 401
+        if (requestUrl.includes('auth/login') || requestUrl.includes('auth/refresh')) {
+          return Promise.reject(error);
+        }
+
+        if (originalRequest._retry) {
+          return Promise.reject(error);
+        }
+
+        if (isRefreshing) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject });
+          })
+            .then(token => {
+              if (token) {
+                originalRequest.headers.set('Authorization', `Bearer ${token}`);
+              }
+              return api(originalRequest);
+            })
+            .catch(err => Promise.reject(err));
+        }
+
+        originalRequest._retry = true;
+        isRefreshing = true;
+
+        try {
+          const { useAccountStore } = await import('~/store/account.store');
+          const newToken = await useAccountStore.getState().refreshAuth();
+
+          if (newToken) {
+            originalRequest.headers.set('Authorization', `Bearer ${newToken}`);
+            processQueue(null, newToken);
+            return api(originalRequest);
+          } else {
+            processQueue(new Error('Refresh token failed'), null);
+            return Promise.reject(error);
+          }
+        } catch (refreshErr) {
+          processQueue(refreshErr, null);
+          return Promise.reject(refreshErr);
+        } finally {
+          isRefreshing = false;
+        }
+      },
+    );
+
     return api;
   };
 
