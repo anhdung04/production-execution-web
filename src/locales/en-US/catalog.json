@@ -1,0 +1,112 @@
+{
+    "title": "Catalog & Routing",
+    "items": {
+        "title": "Items & Finished Goods Catalog",
+        "code": "Item Code",
+        "name": "Item Name",
+        "typeLabel": "Type",
+        "baseUom": "Base UOM",
+        "lotControlled": "Lot Controlled",
+        "status": "Status",
+        "detailTitle": "Item Detail",
+        "uomConversions": "UOM Conversions",
+        "fromUom": "From UOM",
+        "toUom": "To UOM",
+        "factor": "Conversion Factor",
+        "noConversions": "No UOM conversions configured",
+        "type": {
+            "raw": "Raw Material (RAW)",
+            "semi": "Semi-finished (SEMI)",
+            "fg": "Finished Good (FG)",
+            "consumable": "Consumable (CONSUMABLE)"
+        }
+    },
+    "recipes": {
+        "title": "Recipes & Routing BOM",
+        "code": "Recipe Code",
+        "version": "Version",
+        "name": "Recipe Name",
+        "statusLabel": "Status",
+        "effectivePeriod": "Effective Period",
+        "effectiveFrom": "Effective From",
+        "effectiveTo": "Effective To",
+        "contentHash": "Content Hash",
+        "detailTitle": "Recipe Detail",
+        "cloneTitle": "Clone New Recipe Version",
+        "sourceCode": "Source Recipe",
+        "newVersionNo": "New Version No",
+        "confirmApprove": "Approve this recipe version?",
+        "confirmActivate": "Activate this recipe version for production?",
+        "confirmObsolete": "Set this recipe version to obsolete?",
+        "seq": "Seq #",
+        "opCode": "Operation Code",
+        "opName": "Operation Name",
+        "workCenter": "Work Center",
+        "setupMin": "Setup (min)",
+        "runMin": "Run (min)",
+        "lineNo": "Line #",
+        "itemCode": "Item Code",
+        "itemName": "Item Name",
+        "lineTypeLabel": "Line Type",
+        "qty": "Quantity",
+        "scrapPercent": "Scrap (%)",
+        "resourceCode": "Resource Code",
+        "resourceName": "Resource Name",
+        "requiredQty": "Required Qty",
+        "outputItemCode": "Output Item Code",
+        "outputType": "Output Type",
+        "outputQty": "Output Qty",
+        "tab": {
+            "operations": "Operations",
+            "materials": "Materials BOM",
+            "resources": "Equipment & Resources",
+            "outputs": "Outputs"
+        },
+        "status": {
+            "draft": "DRAFT",
+            "approved": "APPROVED",
+            "active": "ACTIVE",
+            "obsolete": "OBSOLETE"
+        },
+        "lineType": {
+            "ing": "Ingredient (ING)",
+            "pkg": "Packaging (PKG)",
+            "con": "Consumable (CON)"
+        },
+        "output": {
+            "primary": "Primary (PRIMARY)",
+            "byProduct": "By-product (BY_PRODUCT)",
+            "coProduct": "Co-product (CO_PRODUCT)"
+        },
+        "action": {
+            "approve": "Approve",
+            "activate": "Activate",
+            "obsolete": "Obsolete",
+            "clone": "Clone"
+        },
+        "message": {
+            "approveSuccess": "Recipe approved successfully!",
+            "activateSuccess": "Recipe activated successfully!",
+            "obsoleteSuccess": "Recipe set to obsolete successfully!",
+            "cloneSuccess": "Recipe cloned successfully!"
+        }
+    },
+    "resources": {
+        "title": "Equipment & Resources",
+        "code": "Resource Code",
+        "name": "Resource Name",
+        "typeLabel": "Type",
+        "capacityUom": "Capacity UOM",
+        "status": "Status",
+        "createTitle": "Create Resource",
+        "workCenter": "Assign Work Center",
+        "type": {
+            "machine": "Machine (MACHINE)",
+            "tool": "Tool (TOOL)",
+            "labor": "Labor (LABOR)"
+        },
+        "message": {
+            "createSuccess": "Resource created successfully!"
+        }
+    }
+}

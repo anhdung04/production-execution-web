@@ -1,0 +1,112 @@
+{
+    "title": "Danh mục & Định mức Quy trình",
+    "items": {
+        "title": "Danh mục Vật tư & Sản phẩm",
+        "code": "Mã vật tư / SP",
+        "name": "Tên vật tư / sản phẩm",
+        "typeLabel": "Phân loại",
+        "baseUom": "Đơn vị chuẩn",
+        "lotControlled": "Quản lý theo Lô",
+        "status": "Trạng thái",
+        "detailTitle": "Chi tiết Vật tư",
+        "uomConversions": "Bảng quy đổi đơn vị (UOM Conversions)",
+        "fromUom": "Từ ĐVT",
+        "toUom": "Sang ĐVT",
+        "factor": "Tỷ lệ quy đổi",
+        "noConversions": "Chưa có cấu hình quy đổi đơn vị",
+        "type": {
+            "raw": "Nguyên liệu thô (RAW)",
+            "semi": "Bán thành phẩm (SEMI)",
+            "fg": "Thành phẩm (FG)",
+            "consumable": "Vật tư tiêu hao (CONSUMABLE)"
+        }
+    },
+    "recipes": {
+        "title": "Công thức & Định mức Quy trình",
+        "code": "Mã Recipe",
+        "version": "Phiên bản",
+        "name": "Tên công thức / quy trình",
+        "statusLabel": "Trạng thái",
+        "effectivePeriod": "Thời gian hiệu lực",
+        "effectiveFrom": "Hiệu lực từ",
+        "effectiveTo": "Hiệu lực đến",
+        "contentHash": "Content Hash (Bất biến)",
+        "detailTitle": "Chi tiết Công thức & Quy trình",
+        "cloneTitle": "Nhân bản Recipe mới",
+        "sourceCode": "Recipe gốc",
+        "newVersionNo": "Số phiên bản mới (versionNo)",
+        "confirmApprove": "Phê duyệt phiên bản công thức này?",
+        "confirmActivate": "Kích hoạt phiên bản này để đưa vào sản xuất?",
+        "confirmObsolete": "Chuyển phiên bản này sang hết hiệu lực?",
+        "seq": "Thứ tự",
+        "opCode": "Mã công đoạn",
+        "opName": "Tên công đoạn",
+        "workCenter": "Work Center",
+        "setupMin": "Setup (phút)",
+        "runMin": "Run (phút)",
+        "lineNo": "Line #",
+        "itemCode": "Mã vật tư",
+        "itemName": "Tên vật tư",
+        "lineTypeLabel": "Phân loại",
+        "qty": "Định mức",
+        "scrapPercent": "Phế hao (%)",
+        "resourceCode": "Mã thiết bị / Nguồn lực",
+        "resourceName": "Tên thiết bị",
+        "requiredQty": "Số lượng cần",
+        "outputItemCode": "Mã SP đầu ra",
+        "outputType": "Phân loại đầu ra",
+        "outputQty": "Sản lượng định mức",
+        "tab": {
+            "operations": "Công đoạn (Operations)",
+            "materials": "Định mức BOM (Materials)",
+            "resources": "Thiết bị & Nguồn lực",
+            "outputs": "Sản phẩm Đầu ra (Outputs)"
+        },
+        "status": {
+            "draft": "Bản thảo (DRAFT)",
+            "approved": "Đã duyệt (APPROVED)",
+            "active": "Đang áp dụng (ACTIVE)",
+            "obsolete": "Hết hiệu lực (OBSOLETE)"
+        },
+        "lineType": {
+            "ing": "Nguyên liệu (ING)",
+            "pkg": "Bao bì (PKG)",
+            "con": "Tiêu hao (CON)"
+        },
+        "output": {
+            "primary": "Sản phẩm chính (PRIMARY)",
+            "byProduct": "Phụ phẩm (BY_PRODUCT)",
+            "coProduct": "Đồng sản phẩm (CO_PRODUCT)"
+        },
+        "action": {
+            "approve": "Phê duyệt",
+            "activate": "Kích hoạt",
+            "obsolete": "Ngừng áp dụng",
+            "clone": "Nhân bản"
+        },
+        "message": {
+            "approveSuccess": "Phê duyệt Recipe thành công!",
+            "activateSuccess": "Kích hoạt Recipe thành công!",
+            "obsoleteSuccess": "Chuyển Recipe sang Obsolete thành công!",
+            "cloneSuccess": "Nhân bản phiên bản Recipe mới thành công!"
+        }
+    },
+    "resources": {
+        "title": "Danh mục Nguồn lực & Thiết bị sản xuất",
+        "code": "Mã thiết bị / Nguồn lực",
+        "name": "Tên thiết bị / nguồn lực",
+        "typeLabel": "Phân loại",
+        "capacityUom": "Đơn vị đo công suất",
+        "status": "Trạng thái",
+        "createTitle": "Thêm mới Thiết bị / Nguồn lực",
+        "workCenter": "Gán Work Center (Tùy chọn)",
+        "type": {
+            "machine": "Máy móc thiết bị (MACHINE)",
+            "tool": "Khuôn gá / Dụng cụ (TOOL)",
+            "labor": "Nhân sự vận hành (LABOR)"
+        },
+        "message": {
+            "createSuccess": "Tạo nguồn lực / thiết bị thành công!"
+        }
+    }
+}
