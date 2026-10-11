@@ -14,6 +14,7 @@ import {
   Switch,
   Tag,
   TimePicker,
+  Tooltip,
   Typography,
 } from 'antd';
 import dayjs from 'dayjs';
@@ -21,8 +22,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   shiftApi,
-  workCenterApi
-
+  workCenterApi,
 } from '~/api/organization';
 import type { CreateShiftDto, IShift } from '~/api/organization';
 import { BasicTable } from '~/components/basic-table';
@@ -47,11 +47,16 @@ const doesShiftCrossMidnight = (startTime: string, endTime: string): boolean => 
 export const ShiftView = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [selectedWorkCenterId, setSelectedWorkCenterId] = useState<string | undefined>(undefined);
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [watchStartTime, setWatchStartTime] = useState('06:00');
   const [watchEndTime, setWatchEndTime] = useState('14:00');
+  const [filterParams, setFilterParams] = useState<{
+    code?: string;
+    name?: string;
+    workCenterId?: string;
+    isActive?: string;
+  }>({});
 
   const { data: workCenters = [] } = useQuery({
     queryKey: ['organization', 'work-centers'],
@@ -63,23 +68,42 @@ export const ShiftView = () => {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ['organization', 'shifts', selectedWorkCenterId],
+    queryKey: ['organization', 'shifts', filterParams.workCenterId],
     queryFn: () =>
       shiftApi.list(
-        selectedWorkCenterId ? { workCenterId: selectedWorkCenterId } : undefined,
+        filterParams.workCenterId ? { workCenterId: filterParams.workCenterId } : undefined,
       ),
   });
+
+  const filteredShifts = useMemo(() => {
+    return shifts.filter((s) => {
+      if (filterParams.code && !s.code.toLowerCase().includes(filterParams.code.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.name && !s.name.toLowerCase().includes(filterParams.name.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.workCenterId && s.workCenterId !== filterParams.workCenterId) {
+        return false;
+      }
+      if (filterParams.isActive !== undefined && filterParams.isActive !== '') {
+        const boolVal = filterParams.isActive === 'true';
+        if (s.isActive !== boolVal) return false;
+      }
+      return true;
+    });
+  }, [shifts, filterParams]);
 
   const createMutation = useMutation({
     mutationFn: (dto: CreateShiftDto) => shiftApi.create(dto),
     onSuccess: () => {
-      message.success(t('organization.message.createSuccess'));
+      message.success(t('organization.message.createSuccess', 'Thêm mới thành công!'));
       setModalOpen(false);
       form.resetFields();
       void queryClient.invalidateQueries({ queryKey: ['organization'] });
     },
     onError: (error: Error) => {
-      message.error(error?.message || t('common.fail'));
+      message.error(error?.message || t('common.fail', 'Thao tác thất bại'));
     },
   });
 
@@ -109,8 +133,8 @@ export const ShiftView = () => {
     setWatchEndTime('14:00');
     form.setFieldsValue({
       workCenterId:
-        selectedWorkCenterId ||
-        (workCenters.find((w) => w.isActive)?.id ?? ''),
+        filterParams.workCenterId
+        || (workCenters.find((w) => w.isActive)?.id ?? ''),
       startTime: dayjs('06:00', 'HH:mm'),
       endTime: dayjs('14:00', 'HH:mm'),
       isActive: true,
@@ -132,92 +156,130 @@ export const ShiftView = () => {
 
   const columns: ProColumns<IShift>[] = [
     {
-      title: t('organization.shift.code'),
+      title: t('organization.shift.code', 'Mã Ca'),
       dataIndex: 'code',
       key: 'code',
-      width: 150,
+      width: 220,
+      fieldProps: {
+        placeholder: 'Ví dụ: SHIFT-01...',
+        allowClear: true,
+      },
       render: (_, record) => (
-        <Space>
+        <Space size={6}>
           <ClockCircleOutlined style={{ color: '#eb2f96' }} />
-          <Text strong copyable>{record.code}</Text>
+          <Text strong copyable>
+            {record.code}
+          </Text>
         </Space>
       ),
     },
     {
-      title: t('organization.shift.name'),
+      title: t('organization.shift.name', 'Tên Ca'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      ellipsis: true,
+      fieldProps: {
+        placeholder: 'Tìm theo tên ca...',
+        allowClear: true,
+      },
+      render: name => <Text strong>{name}</Text>,
     },
     {
-      title: t('organization.shift.workCenter'),
-      key: 'workCenter',
-      width: 220,
+      title: t('organization.shift.workCenter', 'Thuộc Trạm máy'),
+      dataIndex: 'workCenterId',
+      key: 'workCenterId',
+      width: 280,
+      valueType: 'select',
+      fieldProps: {
+        placeholder: 'Tất cả trạm máy',
+        options: workCenterOptions,
+        allowClear: true,
+        showSearch: true,
+      },
       render: (_, record) => {
         const parentWc = workCenters.find((w) => w.id === record.workCenterId);
         return parentWc ? (
-          <Tag color="orange">
-{parentWc.code}
-{' '}
--
-{' '}
-{parentWc.name}
-          </Tag>
+          <Tooltip title={`${parentWc.code} - ${parentWc.name}`}>
+            <Space size={6} style={{ maxWidth: '100%', overflow: 'hidden' }}>
+              <Tag color="orange" style={{ margin: 0, flexShrink: 0 }}>
+                {parentWc.code}
+              </Tag>
+              <Text ellipsis style={{ maxWidth: 180 }}>
+                {parentWc.name}
+              </Text>
+            </Space>
+          </Tooltip>
         ) : (
           <Text type="secondary">-</Text>
         );
       },
     },
     {
-      title: `${t('organization.shift.startTime')} - ${t('organization.shift.endTime')}`,
+      title: `${t('organization.shift.startTime', 'Bắt đầu')} - ${t('organization.shift.endTime', 'Kết thúc')}`,
       key: 'timeWindow',
       width: 200,
+      search: false,
       render: (_, record) => (
-        <Space>
+        <Space size={4}>
           <Tag color="cyan">{record.startTime}</Tag>
-          <span>→</span>
+          <span style={{ color: '#8c8c8c' }}>→</span>
           <Tag color="cyan">{record.endTime}</Tag>
         </Space>
       ),
     },
     {
-      title: t('organization.shift.duration'),
+      title: t('organization.shift.duration', 'Thời lượng'),
       key: 'duration',
-      width: 150,
+      width: 160,
+      search: false,
       render: (_, record) => {
         const mins = getShiftDurationMinutes(record.startTime, record.endTime);
         const hours = (mins / 60).toFixed(1);
-        return <span>
-{mins}
-{' '}
-phút (
-{hours}
-h)
-               </span>;
+        return (
+          <Text>
+            {mins}
+            {' '}
+            phút (
+            {hours}
+            h)
+          </Text>
+        );
       },
     },
     {
-      title: t('organization.shift.crossesMidnight'),
+      title: t('organization.shift.crossesMidnight', 'Ca qua đêm'),
       dataIndex: 'crossesMidnight',
       key: 'crossesMidnight',
-      width: 160,
+      width: 140,
+      search: false,
       render: (_, record) => (
         <Tag color={record.crossesMidnight ? 'purple' : 'default'}>
           {record.crossesMidnight
-            ? t('organization.shift.crossesMidnightTag')
-            : t('organization.shift.sameDayTag')}
+            ? t('organization.shift.crossesMidnightTag', 'Qua đêm')
+            : t('organization.shift.sameDayTag', 'Trong ngày')}
         </Tag>
       ),
     },
     {
-      title: t('organization.shift.status'),
+      title: t('organization.shift.status', 'Trạng thái'),
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 130,
+      width: 140,
+      valueType: 'select',
+      valueEnum: {
+        true: { text: t('organization.status.active', 'Hoạt động') },
+        false: { text: t('organization.status.inactive', 'Ngừng') },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả trạng thái',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Tag color={record.isActive ? 'success' : 'error'}>
           {record.isActive
-            ? t('organization.status.active')
-            : t('organization.status.inactive')}
+            ? t('organization.status.active', 'Hoạt động')
+            : t('organization.status.inactive', 'Ngừng')}
         </Tag>
       ),
     },
@@ -229,22 +291,22 @@ h)
         title={
           <Space>
             <ClockCircleOutlined style={{ color: '#eb2f96' }} />
-            <span>{t('organization.shift.title')}</span>
+            <span>{t('organization.shift.title', 'Quản lý Ca làm việc (Shift)')}</span>
+            <Tag color="blue">
+              {filteredShifts.length === shifts.length
+                ? `${shifts.length} ${t('common.records', 'mục')}`
+                : `${filteredShifts.length} / ${shifts.length} ${t('common.records', 'mục')}`}
+            </Tag>
           </Space>
         }
         extra={
-          <Space wrap>
-            <Select
-              allowClear
-              placeholder={t('organization.shift.workCenter')}
-              style={{ width: 300 }}
-              value={selectedWorkCenterId}
-              onChange={setSelectedWorkCenterId}
-              options={workCenterOptions}
-            />
+          <Space>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => { void refetch(); }}
+              onClick={() => {
+                setFilterParams({});
+                void refetch();
+              }}
               loading={isLoading}
             >
               {t('common.refresh', 'Làm mới')}
@@ -254,23 +316,49 @@ h)
               icon={<PlusOutlined />}
               onClick={handleOpenCreate}
             >
-              {t('organization.shift.create')}
+              {t('organization.shift.create', 'Thêm Ca làm việc')}
             </Button>
           </Space>
         }
       >
         <BasicTable
           columns={columns}
-          dataSource={shifts}
+          dataSource={filteredShifts}
           loading={isLoading}
           rowKey="id"
-          search={false}
+          onSubmit={(params) => {
+            setFilterParams({
+              code: params.code,
+              name: params.name,
+              workCenterId: params.workCenterId,
+              isActive: params.isActive,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 1300 }}
         />
       </Card>
 
       <Modal
-        title={t('organization.shift.create')}
+        title={t('organization.shift.create', 'Thêm Ca làm việc')}
         open={modalOpen}
         onOk={handleSave}
         onCancel={() => setModalOpen(false)}
@@ -280,45 +368,44 @@ h)
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item
             name="workCenterId"
-            label={t('organization.shift.workCenter')}
-            rules={[{ required: true, message: t('organization.validation.workCenterRequired') }]}
+            label={t('organization.shift.workCenter', 'Thuộc Trạm máy')}
+            rules={[{ required: true, message: t('organization.validation.workCenterRequired', 'Vui lòng chọn trạm máy!') }]}
           >
             <Select
               showSearch
-              placeholder={t('organization.shift.workCenter')}
+              placeholder={t('organization.shift.workCenter', 'Chọn Trạm máy')}
               options={workCenterOptions}
               filterOption={(input, option) =>
                 String(option?.label ?? '')
                   .toLowerCase()
-                  .includes(input.toLowerCase())
-              }
+                  .includes(input.toLowerCase())}
             />
           </Form.Item>
 
           <Form.Item
             name="code"
-            label={t('organization.shift.code')}
+            label={t('organization.shift.code', 'Mã Ca')}
             rules={[
-              { required: true, message: t('organization.validation.codeRequired') },
+              { required: true, message: t('organization.validation.codeRequired', 'Vui lòng nhập mã!') },
               {
                 pattern: /^[A-Z0-9][\w-]*$/i,
-                message: t('organization.validation.codePattern'),
+                message: t('organization.validation.codePattern', 'Mã chỉ gồm chữ cái, số, gạch ngang'),
               },
             ]}
           >
             <Input
-              placeholder={t('organization.shift.codePlaceholder')}
+              placeholder={t('organization.shift.codePlaceholder', 'Ví dụ: SHIFT-01')}
               maxLength={64}
             />
           </Form.Item>
 
           <Form.Item
             name="name"
-            label={t('organization.shift.name')}
-            rules={[{ required: true, message: t('organization.validation.nameRequired') }]}
+            label={t('organization.shift.name', 'Tên Ca')}
+            rules={[{ required: true, message: t('organization.validation.nameRequired', 'Vui lòng nhập tên!') }]}
           >
             <Input
-              placeholder={t('organization.shift.namePlaceholder')}
+              placeholder={t('organization.shift.namePlaceholder', 'Ví dụ: Ca Sáng (06:00 - 14:00)')}
               maxLength={255}
             />
           </Form.Item>
@@ -326,11 +413,12 @@ h)
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
               name="startTime"
-              label={t('organization.shift.startTime')}
-              rules={[{ required: true, message: t('organization.validation.timeRequired') }]}
+              label={t('organization.shift.startTime', 'Giờ bắt đầu')}
+              rules={[{ required: true, message: t('organization.validation.startTimeRequired', 'Vui lòng chọn giờ bắt đầu!') }]}
             >
               <TimePicker
                 format="HH:mm"
+                minuteStep={15}
                 className="w-full"
                 onChange={(val) => {
                   if (val) setWatchStartTime(val.format('HH:mm'));
@@ -340,11 +428,12 @@ h)
 
             <Form.Item
               name="endTime"
-              label={t('organization.shift.endTime')}
-              rules={[{ required: true, message: t('organization.validation.timeRequired') }]}
+              label={t('organization.shift.endTime', 'Giờ kết thúc')}
+              rules={[{ required: true, message: t('organization.validation.endTimeRequired', 'Vui lòng chọn giờ kết thúc!') }]}
             >
               <TimePicker
                 format="HH:mm"
+                minuteStep={15}
                 className="w-full"
                 onChange={(val) => {
                   if (val) setWatchEndTime(val.format('HH:mm'));
@@ -354,46 +443,49 @@ h)
           </div>
 
           <Alert
+            className="mb-4"
             type={isCrossMidnight ? 'warning' : 'info'}
             showIcon
-            className="mb-4"
-            message={
-              <Space direction="vertical" size={2}>
+            message={(
+              <div>
                 <div>
                   <strong>
-{t('organization.shift.duration')}
-:
+                    {t('organization.shift.duration', 'Thời lượng')}
+                    :
+                    {' '}
                   </strong>
-{' '}
-{durationMinutes}
-{' '}
-phút (
-{(durationMinutes / 60).toFixed(1)}
-{' '}
-tiếng)
+                  <span>
+                    {durationMinutes}
+                    {' '}
+                    phút (
+                    {(durationMinutes / 60).toFixed(1)}
+                    h)
+                  </span>
                 </div>
                 <div>
                   <strong>
-{t('organization.shift.crossesMidnight')}
-:
+                    {t('organization.shift.type', 'Phân loại')}
+                    :
+                    {' '}
                   </strong>
-{' '}
-                  {isCrossMidnight
-                    ? t('organization.shift.crossesMidnightTag')
-                    : t('organization.shift.sameDayTag')}
+                  <span>
+                    {isCrossMidnight
+                      ? t('organization.shift.crossesMidnightTag', 'Ca qua đêm (vượt mốc 00:00)')
+                      : t('organization.shift.sameDayTag', 'Ca làm việc cùng ngày')}
+                  </span>
                 </div>
-              </Space>
-            }
+              </div>
+            )}
           />
 
           <Form.Item
             name="isActive"
-            label={t('organization.shift.status')}
+            label={t('organization.shift.status', 'Trạng thái')}
             valuePropName="checked"
           >
             <Switch
-              checkedChildren={t('organization.status.active')}
-              unCheckedChildren={t('organization.status.inactive')}
+              checkedChildren={t('organization.status.active', 'Hoạt động')}
+              unCheckedChildren={t('organization.status.inactive', 'Ngừng')}
             />
           </Form.Item>
         </Form>

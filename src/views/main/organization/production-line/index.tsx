@@ -12,14 +12,14 @@ import {
   Space,
   Switch,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   factoryApi,
-  productionLineApi
-
+  productionLineApi,
 } from '~/api/organization';
 import type { CreateProductionLineDto, IProductionLine } from '~/api/organization';
 import { BasicTable } from '~/components/basic-table';
@@ -29,9 +29,14 @@ const { Text } = Typography;
 export const ProductionLineView = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [selectedFactoryId, setSelectedFactoryId] = useState<string | undefined>(undefined);
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm<CreateProductionLineDto>();
+  const [filterParams, setFilterParams] = useState<{
+    code?: string;
+    name?: string;
+    factoryId?: string;
+    isActive?: string;
+  }>({});
 
   const { data: factories = [] } = useQuery({
     queryKey: ['organization', 'factories'],
@@ -43,23 +48,42 @@ export const ProductionLineView = () => {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ['organization', 'production-lines', selectedFactoryId],
+    queryKey: ['organization', 'production-lines', filterParams.factoryId],
     queryFn: () =>
       productionLineApi.list(
-        selectedFactoryId ? { factoryId: selectedFactoryId } : undefined,
+        filterParams.factoryId ? { factoryId: filterParams.factoryId } : undefined,
       ),
   });
+
+  const filteredLines = useMemo(() => {
+    return lines.filter((l) => {
+      if (filterParams.code && !l.code.toLowerCase().includes(filterParams.code.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.name && !l.name.toLowerCase().includes(filterParams.name.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.factoryId && l.factoryId !== filterParams.factoryId) {
+        return false;
+      }
+      if (filterParams.isActive !== undefined && filterParams.isActive !== '') {
+        const boolVal = filterParams.isActive === 'true';
+        if (l.isActive !== boolVal) return false;
+      }
+      return true;
+    });
+  }, [lines, filterParams]);
 
   const createMutation = useMutation({
     mutationFn: (dto: CreateProductionLineDto) => productionLineApi.create(dto),
     onSuccess: () => {
-      message.success(t('organization.message.createSuccess'));
+      message.success(t('organization.message.createSuccess', 'Thêm mới thành công!'));
       setModalOpen(false);
       form.resetFields();
       void queryClient.invalidateQueries({ queryKey: ['organization'] });
     },
     onError: (error: Error) => {
-      message.error(error?.message || t('common.fail'));
+      message.error(error?.message || t('common.fail', 'Thao tác thất bại'));
     },
   });
 
@@ -67,7 +91,7 @@ export const ProductionLineView = () => {
     () =>
       factories.map((f) => ({
         value: f.id,
-        label: `${f.code} - ${f.name} (${f.site?.code || 'Site'})`,
+        label: `${f.code} - ${f.name}`,
         disabled: !f.isActive,
       })),
     [factories],
@@ -76,8 +100,7 @@ export const ProductionLineView = () => {
   const handleOpenCreate = () => {
     form.resetFields();
     form.setFieldsValue({
-      factoryId:
-        selectedFactoryId || (factories.find((f) => f.isActive)?.id ?? ''),
+      factoryId: filterParams.factoryId || (factories.find((f) => f.isActive)?.id ?? ''),
       isActive: true,
     });
     setModalOpen(true);
@@ -95,49 +118,84 @@ export const ProductionLineView = () => {
 
   const columns: ProColumns<IProductionLine>[] = [
     {
-      title: t('organization.line.code'),
+      title: t('organization.line.code', 'Mã Dây chuyền'),
       dataIndex: 'code',
       key: 'code',
       width: 180,
+      fieldProps: {
+        placeholder: 'Ví dụ: LINE-01...',
+        allowClear: true,
+      },
       render: (_, record) => (
-        <Space>
+        <Space size={6}>
           <NodeIndexOutlined style={{ color: '#722ed1' }} />
-          <Text strong copyable>{record.code}</Text>
+          <Text strong copyable>
+            {record.code}
+          </Text>
         </Space>
       ),
     },
     {
-      title: t('organization.line.name'),
+      title: t('organization.line.name', 'Tên Dây chuyền'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
       ellipsis: true,
+      fieldProps: {
+        placeholder: 'Tìm theo tên...',
+        allowClear: true,
+      },
+      render: name => <Text strong>{name}</Text>,
     },
     {
-      title: t('organization.line.factory'),
-      key: 'factory',
+      title: t('organization.line.factory', 'Thuộc Nhà máy (Factory)'),
+      dataIndex: 'factoryId',
+      key: 'factoryId',
       width: 260,
+      valueType: 'select',
+      fieldProps: {
+        placeholder: 'Tất cả nhà máy',
+        options: factoryOptions,
+        allowClear: true,
+        showSearch: true,
+      },
       render: (_, record) => {
         const parentFactory = factories.find((f) => f.id === record.factoryId);
         return parentFactory ? (
-          <Space>
-            <Tag color="green">{parentFactory.code}</Tag>
-            <span>{parentFactory.name}</span>
-          </Space>
+          <Tooltip title={`${parentFactory.code} - ${parentFactory.name}`}>
+            <Space size={6} style={{ maxWidth: '100%', overflow: 'hidden' }}>
+              <Tag color="purple" style={{ margin: 0, flexShrink: 0 }}>
+                {parentFactory.code}
+              </Tag>
+              <Text ellipsis style={{ maxWidth: 160 }}>
+                {parentFactory.name}
+              </Text>
+            </Space>
+          </Tooltip>
         ) : (
           <Text type="secondary">-</Text>
         );
       },
     },
     {
-      title: t('organization.line.status'),
+      title: t('organization.line.status', 'Trạng thái'),
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 150,
+      width: 140,
+      valueType: 'select',
+      valueEnum: {
+        true: { text: t('organization.status.active', 'Hoạt động') },
+        false: { text: t('organization.status.inactive', 'Ngừng') },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả trạng thái',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Tag color={record.isActive ? 'success' : 'error'}>
           {record.isActive
-            ? t('organization.status.active')
-            : t('organization.status.inactive')}
+            ? t('organization.status.active', 'Hoạt động')
+            : t('organization.status.inactive', 'Ngừng')}
         </Tag>
       ),
     },
@@ -149,22 +207,22 @@ export const ProductionLineView = () => {
         title={
           <Space>
             <NodeIndexOutlined style={{ color: '#722ed1' }} />
-            <span>{t('organization.line.title')}</span>
+            <span>{t('organization.line.title', 'Danh mục Dây chuyền sản xuất (Production Line)')}</span>
+            <Tag color="blue">
+              {filteredLines.length === lines.length
+                ? `${lines.length} ${t('common.records', 'mục')}`
+                : `${filteredLines.length} / ${lines.length} ${t('common.records', 'mục')}`}
+            </Tag>
           </Space>
         }
         extra={
-          <Space wrap>
-            <Select
-              allowClear
-              placeholder={t('organization.line.factory')}
-              style={{ width: 300 }}
-              value={selectedFactoryId}
-              onChange={setSelectedFactoryId}
-              options={factoryOptions}
-            />
+          <Space>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => { void refetch(); }}
+              onClick={() => {
+                setFilterParams({});
+                void refetch();
+              }}
               loading={isLoading}
             >
               {t('common.refresh', 'Làm mới')}
@@ -174,23 +232,49 @@ export const ProductionLineView = () => {
               icon={<PlusOutlined />}
               onClick={handleOpenCreate}
             >
-              {t('organization.line.create')}
+              {t('organization.line.create', 'Thêm Dây chuyền')}
             </Button>
           </Space>
         }
       >
         <BasicTable
           columns={columns}
-          dataSource={lines}
+          dataSource={filteredLines}
           loading={isLoading}
           rowKey="id"
-          search={false}
+          onSubmit={(params) => {
+            setFilterParams({
+              code: params.code,
+              name: params.name,
+              factoryId: params.factoryId,
+              isActive: params.isActive,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 900 }}
         />
       </Card>
 
       <Modal
-        title={t('organization.line.create')}
+        title={t('organization.line.create', 'Thêm Dây chuyền')}
         open={modalOpen}
         onOk={handleSave}
         onCancel={() => setModalOpen(false)}
@@ -200,57 +284,56 @@ export const ProductionLineView = () => {
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item
             name="factoryId"
-            label={t('organization.line.factory')}
-            rules={[{ required: true, message: t('organization.validation.factoryRequired') }]}
+            label={t('organization.line.factory', 'Thuộc Nhà máy (Factory)')}
+            rules={[{ required: true, message: t('organization.validation.factoryRequired', 'Vui lòng chọn nhà máy!') }]}
           >
             <Select
               showSearch
-              placeholder={t('organization.line.factory')}
+              placeholder={t('organization.line.factory', 'Chọn nhà máy')}
               options={factoryOptions}
               filterOption={(input, option) =>
                 String(option?.label ?? '')
                   .toLowerCase()
-                  .includes(input.toLowerCase())
-              }
+                  .includes(input.toLowerCase())}
             />
           </Form.Item>
 
           <Form.Item
             name="code"
-            label={t('organization.line.code')}
+            label={t('organization.line.code', 'Mã Dây chuyền')}
             rules={[
-              { required: true, message: t('organization.validation.codeRequired') },
+              { required: true, message: t('organization.validation.codeRequired', 'Vui lòng nhập mã!') },
               {
                 pattern: /^[A-Z0-9][\w-]*$/i,
-                message: t('organization.validation.codePattern'),
+                message: t('organization.validation.codePattern', 'Mã chỉ gồm chữ cái, số, gạch ngang'),
               },
             ]}
           >
             <Input
-              placeholder={t('organization.line.codePlaceholder')}
+              placeholder={t('organization.line.codePlaceholder', 'Ví dụ: LINE-01')}
               maxLength={64}
             />
           </Form.Item>
 
           <Form.Item
             name="name"
-            label={t('organization.line.name')}
-            rules={[{ required: true, message: t('organization.validation.nameRequired') }]}
+            label={t('organization.line.name', 'Tên Dây chuyền')}
+            rules={[{ required: true, message: t('organization.validation.nameRequired', 'Vui lòng nhập tên!') }]}
           >
             <Input
-              placeholder={t('organization.line.namePlaceholder')}
+              placeholder={t('organization.line.namePlaceholder', 'Ví dụ: Dây chuyền Bánh mì Tự động')}
               maxLength={255}
             />
           </Form.Item>
 
           <Form.Item
             name="isActive"
-            label={t('organization.line.status')}
+            label={t('organization.line.status', 'Trạng thái')}
             valuePropName="checked"
           >
             <Switch
-              checkedChildren={t('organization.status.active')}
-              unCheckedChildren={t('organization.status.inactive')}
+              checkedChildren={t('organization.status.active', 'Hoạt động')}
+              unCheckedChildren={t('organization.status.inactive', 'Ngừng')}
             />
           </Form.Item>
         </Form>

@@ -25,10 +25,11 @@ import {
   Select,
   Space,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { itemApi, recipeApi } from '~/api/catalog';
 import { ERecipeStatus } from '~/api/catalog/types';
@@ -49,6 +50,12 @@ export const OrdersView = () => {
   const queryClient = useQueryClient();
   const [selectedOrder, setSelectedOrder] = useState<IProductionOrder | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [filterParams, setFilterParams] = useState<{
+    orderNo?: string;
+    status?: string;
+    recipeCode?: string;
+    finishedLotNumber?: string;
+  }>({});
 
   // Modal Create PO
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -74,6 +81,27 @@ export const OrdersView = () => {
     queryKey: ['production', 'orders'],
     queryFn: () => productionOrderApi.findAll(),
   });
+
+  const filteredOrders = useMemo(() => {
+    return orders.filter(order => {
+      if (filterParams.orderNo && !order.orderNo.toLowerCase().includes(filterParams.orderNo.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.status && order.status !== filterParams.status) {
+        return false;
+      }
+      if (filterParams.recipeCode && !order.recipeCode.toLowerCase().includes(filterParams.recipeCode.trim().toLowerCase())) {
+        return false;
+      }
+      if (
+        filterParams.finishedLotNumber &&
+        !order.finishedLotNumber?.toLowerCase().includes(filterParams.finishedLotNumber.trim().toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [orders, filterParams]);
 
   const { data: items = [] } = useQuery({
     queryKey: ['catalog', 'items'],
@@ -245,7 +273,11 @@ export const OrdersView = () => {
       title: t('production.orders.orderNo', 'Mã Lệnh PO'),
       dataIndex: 'orderNo',
       key: 'orderNo',
-      width: 200,
+      width: 180,
+      fieldProps: {
+        placeholder: 'Ví dụ: PO-2026...',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Space>
           <ProfileOutlined style={{ color: '#1677ff' }} />
@@ -259,7 +291,19 @@ export const OrdersView = () => {
       title: t('production.orders.statusLabel', 'Trạng thái'),
       dataIndex: 'status',
       key: 'status',
-      width: 170,
+      width: 180,
+      valueType: 'select',
+      valueEnum: {
+        [EOrderStatus.DRAFT]: { text: t('production.orders.status.draft', 'Bản thảo (DRAFT)') },
+        [EOrderStatus.RELEASED]: { text: t('production.orders.status.released', 'Đã phát hành (RELEASED)') },
+        [EOrderStatus.IN_PROGRESS]: { text: t('production.orders.status.inProgress', 'Đang sản xuất (IN_PROGRESS)') },
+        [EOrderStatus.COMPLETED]: { text: t('production.orders.status.completed', 'Hoàn thành (COMPLETED)') },
+        [EOrderStatus.CANCELLED]: { text: t('production.orders.status.cancelled', 'Đã hủy (CANCELLED)') },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả trạng thái',
+        allowClear: true,
+      },
       render: (_, record) => getOrderStatusTag(record.status),
     },
     {
@@ -267,6 +311,10 @@ export const OrdersView = () => {
       dataIndex: 'recipeCode',
       key: 'recipeCode',
       width: 160,
+      fieldProps: {
+        placeholder: 'Mã công thức...',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Space>
           <Text strong>{record.recipeCode}</Text>
@@ -282,6 +330,7 @@ v
       dataIndex: 'plannedQty',
       key: 'plannedQty',
       width: 140,
+      search: false,
       render: (qty, record) => (
         <Text strong style={{ color: '#1677ff' }}>
           {qty}
@@ -294,6 +343,7 @@ v
       title: t('production.orders.organization', 'Dây chuyền / Ca'),
       key: 'org',
       width: 200,
+      search: false,
       render: (_, record) =>
         record.lineCode ? (
           <Space size="small">
@@ -309,6 +359,10 @@ v
       dataIndex: 'finishedLotNumber',
       key: 'finishedLotNumber',
       width: 160,
+      fieldProps: {
+        placeholder: 'Số lô thành phẩm...',
+        allowClear: true,
+      },
       render: lot => (
         <Text code copyable>
           {lot}
@@ -318,19 +372,30 @@ v
     {
       title: t('common.action', 'Thao tác'),
       key: 'action',
-      width: 250,
+      width: 120,
       fixed: 'right',
+      search: false,
       render: (_, record) => (
         <Space size="small">
-          <Button type="link" size="small" icon={<InfoCircleOutlined />} onClick={() => handleOpenDetail(record)}>
-            {t('common.detail', 'Chi tiết')}
-          </Button>
+          <Tooltip title={t('common.detail', 'Chi tiết')}>
+            <Button
+              type="text"
+              size="small"
+              icon={<InfoCircleOutlined style={{ color: '#1677ff' }} />}
+              onClick={() => handleOpenDetail(record)}
+            />
+          </Tooltip>
 
           {record.status === EOrderStatus.DRAFT && !record.isFrozen && (
             <>
-              <Button type="link" size="small" icon={<ApartmentOutlined />} onClick={() => handleOpenAssign(record)}>
-                {t('production.orders.action.assign', 'Gán Tổ chức')}
-              </Button>
+              <Tooltip title={t('production.orders.action.assign', 'Gán Tổ chức')}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<ApartmentOutlined style={{ color: '#fa8c16' }} />}
+                  onClick={() => handleOpenAssign(record)}
+                />
+              </Tooltip>
 
               <Popconfirm
                 title={t(
@@ -339,9 +404,13 @@ v
                 )}
                 onConfirm={() => releaseMutation.mutate(record.id)}
               >
-                <Button type="link" size="small" icon={<SendOutlined />} style={{ color: '#52c41a' }}>
-                  {t('production.orders.action.release', 'Release')}
-                </Button>
+                <Tooltip title={t('production.orders.action.release', 'Phát hành tới SCADA')}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<SendOutlined style={{ color: '#52c41a' }} />}
+                  />
+                </Tooltip>
               </Popconfirm>
             </>
           )}
@@ -358,9 +427,9 @@ v
             <ProfileOutlined style={{ color: '#1677ff' }} />
             <span>{t('production.orders.title', 'Quản lý Lệnh sản xuất (Production Orders)')}</span>
             <Tag color="blue">
-              {orders.length}
-{' '}
-{t('common.records', 'mục')}
+              {filteredOrders.length === orders.length
+                ? `${orders.length} ${t('common.records', 'mục')}`
+                : `${filteredOrders.length} / ${orders.length} ${t('common.records', 'mục')}`}
             </Tag>
           </Space>
         }
@@ -369,7 +438,14 @@ v
             <Button type="primary" icon={<PlusOutlined />} onClick={handleOpenCreate}>
               {t('production.orders.createBtn', 'Tạo Lệnh sản xuất (PO)')}
             </Button>
-            <Button icon={<ReloadOutlined />} onClick={() => refetch()} loading={isLoading}>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => {
+                setFilterParams({});
+                void refetch();
+              }}
+              loading={isLoading}
+            >
               {t('common.refresh', 'Làm mới')}
             </Button>
           </Space>
@@ -378,9 +454,36 @@ v
         <BasicTable<IProductionOrder>
           rowKey="id"
           columns={columns}
-          dataSource={orders}
+          dataSource={filteredOrders}
           loading={isLoading}
+          onSubmit={params => {
+            setFilterParams({
+              orderNo: params.orderNo,
+              status: params.status,
+              recipeCode: params.recipeCode,
+              finishedLotNumber: params.finishedLotNumber,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 1300 }}
         />
       </Card>
 

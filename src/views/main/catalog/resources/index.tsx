@@ -8,7 +8,7 @@ import {
 import type { ProColumns } from '@ant-design/pro-components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Form, Input, message, Modal, Select, Space, Switch, Tag, Typography } from 'antd';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resourceApi } from '~/api/catalog';
 import { EResourceType } from '~/api/catalog/types';
@@ -23,6 +23,12 @@ export const ResourcesView = () => {
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm<CreateResourceDto>();
+  const [filterParams, setFilterParams] = useState<{
+    code?: string;
+    name?: string;
+    type?: string;
+    isActive?: string;
+  }>({});
 
   const {
     data: resources = [],
@@ -32,6 +38,27 @@ export const ResourcesView = () => {
     queryKey: ['catalog', 'resources'],
     queryFn: () => resourceApi.findAll(),
   });
+
+  const filteredResources = useMemo(() => {
+    return resources.filter(res => {
+      if (filterParams.code && !res.code.toLowerCase().includes(filterParams.code.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.name && !res.name.toLowerCase().includes(filterParams.name.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.type && res.type !== filterParams.type) {
+        return false;
+      }
+      if (filterParams.isActive !== undefined && filterParams.isActive !== '') {
+        const isActiveBool = filterParams.isActive === 'true';
+        if (res.isActive !== isActiveBool) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [resources, filterParams]);
 
   const { data: workCenters = [] } = useQuery({
     queryKey: ['organization', 'work-centers'],
@@ -86,7 +113,11 @@ export const ResourcesView = () => {
       title: t('catalog.resources.code', 'Mã thiết bị / Nguồn lực'),
       dataIndex: 'code',
       key: 'code',
-      width: 180,
+      width: 170,
+      fieldProps: {
+        placeholder: 'Ví dụ: EQ-OVEN...',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Space>
           <ToolOutlined style={{ color: '#1677ff' }} />
@@ -100,6 +131,11 @@ export const ResourcesView = () => {
       title: t('catalog.resources.name', 'Tên thiết bị / nguồn lực'),
       dataIndex: 'name',
       key: 'name',
+      ellipsis: true,
+      fieldProps: {
+        placeholder: 'Tìm theo tên thiết bị...',
+        allowClear: true,
+      },
       render: name => <Text>{name}</Text>,
     },
     {
@@ -107,6 +143,16 @@ export const ResourcesView = () => {
       dataIndex: 'type',
       key: 'type',
       width: 220,
+      valueType: 'select',
+      valueEnum: {
+        [EResourceType.MACHINE]: { text: t('catalog.resources.type.machine', 'Máy móc thiết bị (MACHINE)') },
+        [EResourceType.TOOL]: { text: t('catalog.resources.type.tool', 'Khuôn gá / Dụng cụ (TOOL)') },
+        [EResourceType.LABOR]: { text: t('catalog.resources.type.labor', 'Nhân công vận hành (LABOR)') },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả phân loại',
+        allowClear: true,
+      },
       render: (_, record) => getResourceTypeTag(record.type),
     },
     {
@@ -114,13 +160,23 @@ export const ResourcesView = () => {
       dataIndex: 'capacityUom',
       key: 'capacityUom',
       width: 140,
+      search: false,
       render: uom => <Tag color="geekblue">{uom}</Tag>,
     },
     {
       title: t('catalog.resources.status', 'Trạng thái'),
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 130,
+      width: 140,
+      valueType: 'select',
+      valueEnum: {
+        true: { text: t('common.active', 'Hoạt động'), status: 'Success' },
+        false: { text: t('common.inactive', 'Ngừng'), status: 'Error' },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả trạng thái',
+        allowClear: true,
+      },
       render: isActive =>
         isActive ? (
           <Tag icon={<CheckCircleOutlined />} color="success">
@@ -142,9 +198,9 @@ export const ResourcesView = () => {
             <ToolOutlined style={{ color: '#1677ff' }} />
             <span>{t('catalog.resources.title', 'Danh mục Nguồn lực & Thiết bị sản xuất')}</span>
             <Tag color="blue">
-              {resources.length}
-{' '}
-{t('common.records', 'mục')}
+              {filteredResources.length === resources.length
+                ? `${resources.length} ${t('common.records', 'mục')}`
+                : `${filteredResources.length} / ${resources.length} ${t('common.records', 'mục')}`}
             </Tag>
           </Space>
         }
@@ -153,7 +209,14 @@ export const ResourcesView = () => {
             <Button type="primary" icon={<PlusOutlined />} onClick={handleOpenCreate}>
               {t('common.create', 'Thêm mới')}
             </Button>
-            <Button icon={<ReloadOutlined />} onClick={() => refetch()} loading={isLoading}>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => {
+                setFilterParams({});
+                void refetch();
+              }}
+              loading={isLoading}
+            >
               {t('common.refresh', 'Làm mới')}
             </Button>
           </Space>
@@ -162,9 +225,36 @@ export const ResourcesView = () => {
         <BasicTable<IResource>
           rowKey="id"
           columns={columns}
-          dataSource={resources}
+          dataSource={filteredResources}
           loading={isLoading}
+          onSubmit={params => {
+            setFilterParams({
+              code: params.code,
+              name: params.name,
+              type: params.type,
+              isActive: params.isActive,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 1000 }}
         />
       </Card>
 

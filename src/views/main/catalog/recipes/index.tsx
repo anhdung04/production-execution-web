@@ -10,9 +10,9 @@ import {
 } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, DatePicker, Form, InputNumber, message, Modal, Popconfirm, Space, Tag, Typography } from 'antd';
+import { Button, Card, DatePicker, Form, InputNumber, message, Modal, Popconfirm, Space, Tag, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { recipeApi } from '~/api/catalog';
 import { ERecipeStatus } from '~/api/catalog/types';
@@ -27,9 +27,15 @@ export const RecipesView = () => {
   const queryClient = useQueryClient();
   const [selectedRecipe, setSelectedRecipe] = useState<IRecipe | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [cloneModalOpen, setCloneModalOpen] = useState(false);
   const [recipeToClone, setRecipeToClone] = useState<IRecipe | null>(null);
   const [cloneForm] = Form.useForm();
+  const [filterParams, setFilterParams] = useState<{
+    code?: string;
+    name?: string;
+    status?: string;
+  }>({});
 
   const {
     data: recipes = [],
@@ -39,6 +45,21 @@ export const RecipesView = () => {
     queryKey: ['catalog', 'recipes'],
     queryFn: () => recipeApi.findAll(),
   });
+
+  const filteredRecipes = useMemo(() => {
+    return recipes.filter(recipe => {
+      if (filterParams.code && !recipe.code.toLowerCase().includes(filterParams.code.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.name && !recipe.name.toLowerCase().includes(filterParams.name.trim().toLowerCase())) {
+        return false;
+      }
+      if (filterParams.status && recipe.status !== filterParams.status) {
+        return false;
+      }
+      return true;
+    });
+  }, [recipes, filterParams]);
 
   const invalidateRecipes = () => {
     void queryClient.invalidateQueries({ queryKey: ['catalog', 'recipes'] });
@@ -82,9 +103,20 @@ export const RecipesView = () => {
     onError: (err: Error) => message.error(err?.message || t('common.fail')),
   });
 
-  const handleOpenDetail = (recipe: IRecipe) => {
+  const handleOpenDetail = async (recipe: IRecipe) => {
     setSelectedRecipe(recipe);
     setDrawerOpen(true);
+    setDetailLoading(true);
+    try {
+      const detail = await recipeApi.findById(recipe.id);
+      if (detail) {
+        setSelectedRecipe(detail);
+      }
+    } catch (err) {
+      console.error('Failed to fetch recipe detail:', err);
+    } finally {
+      setDetailLoading(false);
+    }
   };
 
   const handleOpenClone = (recipe: IRecipe) => {
@@ -133,7 +165,11 @@ export const RecipesView = () => {
       title: t('catalog.recipes.code', 'Mã Recipe'),
       dataIndex: 'code',
       key: 'code',
-      width: 180,
+      width: 170,
+      fieldProps: {
+        placeholder: 'Ví dụ: RCP-BREAD...',
+        allowClear: true,
+      },
       render: (_, record) => (
         <Space>
           <FileTextOutlined style={{ color: '#1677ff' }} />
@@ -148,6 +184,7 @@ export const RecipesView = () => {
       dataIndex: 'versionNo',
       key: 'versionNo',
       width: 100,
+      search: false,
       render: v => <Tag color="geekblue">
 v
 {v}
@@ -157,19 +194,36 @@ v
       title: t('catalog.recipes.name', 'Tên công thức / quy trình'),
       dataIndex: 'name',
       key: 'name',
+      ellipsis: true,
+      fieldProps: {
+        placeholder: 'Tìm theo tên công thức...',
+        allowClear: true,
+      },
       render: name => <Text strong>{name}</Text>,
     },
     {
       title: t('catalog.recipes.statusLabel', 'Trạng thái'),
       dataIndex: 'status',
       key: 'status',
-      width: 170,
+      width: 180,
+      valueType: 'select',
+      valueEnum: {
+        [ERecipeStatus.DRAFT]: { text: t('catalog.recipes.status.draft', 'Bản thảo (DRAFT)') },
+        [ERecipeStatus.APPROVED]: { text: t('catalog.recipes.status.approved', 'Đã duyệt (APPROVED)') },
+        [ERecipeStatus.ACTIVE]: { text: t('catalog.recipes.status.active', 'Đang áp dụng (ACTIVE)') },
+        [ERecipeStatus.OBSOLETE]: { text: t('catalog.recipes.status.obsolete', 'Hết hiệu lực (OBSOLETE)') },
+      },
+      fieldProps: {
+        placeholder: 'Tất cả trạng thái',
+        allowClear: true,
+      },
       render: (_, record) => getStatusTag(record.status),
     },
     {
       title: t('catalog.recipes.effectivePeriod', 'Thời gian hiệu lực'),
       key: 'effective',
       width: 220,
+      search: false,
       render: (_, record) => {
         const from = record.effectiveFrom ? dayjs(record.effectiveFrom).format('DD/MM/YYYY') : '∞';
         const to = record.effectiveTo ? dayjs(record.effectiveTo).format('DD/MM/YYYY') : '∞';
@@ -186,22 +240,32 @@ v
     {
       title: t('common.action', 'Thao tác'),
       key: 'action',
-      width: 280,
+      width: 150,
       fixed: 'right',
+      search: false,
       render: (_, record) => (
         <Space size="small">
-          <Button type="link" size="small" icon={<InfoCircleOutlined />} onClick={() => handleOpenDetail(record)}>
-            {t('common.detail', 'Chi tiết')}
-          </Button>
+          <Tooltip title={t('common.detail', 'Chi tiết')}>
+            <Button
+              type="text"
+              size="small"
+              icon={<InfoCircleOutlined style={{ color: '#1677ff' }} />}
+              onClick={() => handleOpenDetail(record)}
+            />
+          </Tooltip>
 
           {record.status === ERecipeStatus.DRAFT && (
             <Popconfirm
               title={t('catalog.recipes.confirmApprove', 'Phê duyệt phiên bản công thức này?')}
               onConfirm={() => approveMutation.mutate(record.id)}
             >
-              <Button type="link" size="small" icon={<FileDoneOutlined />} style={{ color: '#1677ff' }}>
-                {t('catalog.recipes.action.approve', 'Phê duyệt')}
-              </Button>
+              <Tooltip title={t('catalog.recipes.action.approve', 'Phê duyệt')}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FileDoneOutlined style={{ color: '#1677ff' }} />}
+                />
+              </Tooltip>
             </Popconfirm>
           )}
 
@@ -210,9 +274,13 @@ v
               title={t('catalog.recipes.confirmActivate', 'Kích hoạt phiên bản này để đưa vào sản xuất?')}
               onConfirm={() => activateMutation.mutate(record.id)}
             >
-              <Button type="link" size="small" icon={<PlayCircleOutlined />} style={{ color: '#52c41a' }}>
-                {t('catalog.recipes.action.activate', 'Kích hoạt')}
-              </Button>
+              <Tooltip title={t('catalog.recipes.action.activate', 'Kích hoạt')}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<PlayCircleOutlined style={{ color: '#52c41a' }} />}
+                />
+              </Tooltip>
             </Popconfirm>
           )}
 
@@ -221,15 +289,25 @@ v
               title={t('catalog.recipes.confirmObsolete', 'Chuyển phiên bản này sang hết hiệu lực?')}
               onConfirm={() => obsoleteMutation.mutate(record.id)}
             >
-              <Button type="link" size="small" danger icon={<StopOutlined />}>
-                {t('catalog.recipes.action.obsolete', 'Ngừng áp dụng')}
-              </Button>
+              <Tooltip title={t('catalog.recipes.action.obsolete', 'Ngừng áp dụng')}>
+                <Button
+                  type="text"
+                  size="small"
+                  danger
+                  icon={<StopOutlined />}
+                />
+              </Tooltip>
             </Popconfirm>
           )}
 
-          <Button type="link" size="small" icon={<CopyOutlined />} onClick={() => handleOpenClone(record)}>
-            {t('catalog.recipes.action.clone', 'Nhân bản')}
-          </Button>
+          <Tooltip title={t('catalog.recipes.action.clone', 'Nhân bản')}>
+            <Button
+              type="text"
+              size="small"
+              icon={<CopyOutlined style={{ color: '#722ed1' }} />}
+              onClick={() => handleOpenClone(record)}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -243,14 +321,21 @@ v
             <FileTextOutlined style={{ color: '#1677ff' }} />
             <span>{t('catalog.recipes.title', 'Danh mục Công thức & Định mức Quy trình (Recipes & Routings)')}</span>
             <Tag color="blue">
-              {recipes.length}
-{' '}
-{t('common.records', 'mục')}
+              {filteredRecipes.length === recipes.length
+                ? `${recipes.length} ${t('common.records', 'mục')}`
+                : `${filteredRecipes.length} / ${recipes.length} ${t('common.records', 'mục')}`}
             </Tag>
           </Space>
         }
         extra={
-          <Button icon={<ReloadOutlined />} onClick={() => refetch()} loading={isLoading}>
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => {
+              setFilterParams({});
+              void refetch();
+            }}
+            loading={isLoading}
+          >
             {t('common.refresh', 'Làm mới')}
           </Button>
         }
@@ -258,14 +343,45 @@ v
         <BasicTable<IRecipe>
           rowKey="id"
           columns={columns}
-          dataSource={recipes}
+          dataSource={filteredRecipes}
           loading={isLoading}
+          onSubmit={params => {
+            setFilterParams({
+              code: params.code,
+              name: params.name,
+              status: params.status,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 1200 }}
         />
       </Card>
 
       {/* Drawer Detail */}
-      <RecipeDetailDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} recipe={selectedRecipe} />
+      <RecipeDetailDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        recipe={selectedRecipe}
+        loading={detailLoading}
+      />
 
       {/* Clone Recipe Modal */}
       <Modal

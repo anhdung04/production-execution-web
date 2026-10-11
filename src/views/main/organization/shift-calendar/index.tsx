@@ -15,6 +15,7 @@ import {
   Select,
   Space,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import dayjs from 'dayjs';
@@ -22,14 +23,12 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   shiftApi,
-  shiftCalendarApi
-
+  shiftCalendarApi,
 } from '~/api/organization';
 import type { IShiftCalendar, UpsertShiftCalendarDto } from '~/api/organization';
 import { BasicTable } from '~/components/basic-table';
 
 const { Text } = Typography;
-const { RangePicker } = DatePicker;
 
 const toMinutes = (time: string): number => {
   const [hours, minutes] = time.split(':').map(Number);
@@ -45,8 +44,11 @@ const getShiftDurationMinutes = (startTime: string, endTime: string): number => 
 export const ShiftCalendarView = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [selectedShiftId, setSelectedShiftId] = useState<string | undefined>(undefined);
-  const [dateRange, setDateRange] = useState<[string, string] | undefined>(undefined);
+  const [filterParams, setFilterParams] = useState<{
+    shiftId?: string;
+    workingDateRange?: [string, string];
+    note?: string;
+  }>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [watchShiftId, setWatchShiftId] = useState<string | undefined>(undefined);
@@ -59,10 +61,12 @@ export const ShiftCalendarView = () => {
 
   const queryParams = useMemo(() => {
     return {
-      ...(selectedShiftId ? { shiftId: selectedShiftId } : {}),
-      ...(dateRange ? { fromDate: dateRange[0], toDate: dateRange[1] } : {}),
+      ...(filterParams.shiftId ? { shiftId: filterParams.shiftId } : {}),
+      ...(filterParams.workingDateRange
+        ? { fromDate: filterParams.workingDateRange[0], toDate: filterParams.workingDateRange[1] }
+        : {}),
     };
-  }, [selectedShiftId, dateRange]);
+  }, [filterParams]);
 
   const {
     data: calendars = [],
@@ -73,19 +77,28 @@ export const ShiftCalendarView = () => {
     queryFn: () => shiftCalendarApi.list(queryParams),
   });
 
+  const filteredCalendars = useMemo(() => {
+    if (!filterParams.note) return calendars;
+    const noteQuery = filterParams.note.toLowerCase().trim();
+    return calendars.filter(c => {
+      const noteStr = typeof c.note === 'object' ? JSON.stringify(c.note) : String(c.note || '');
+      return noteStr.toLowerCase().includes(noteQuery);
+    });
+  }, [calendars, filterParams.note]);
+
   const upsertMutation = useMutation({
     mutationFn: (data: {
       params: { shiftId: string; workingDate: string };
       dto: UpsertShiftCalendarDto;
     }) => shiftCalendarApi.upsert(data.params, data.dto),
     onSuccess: () => {
-      message.success(t('organization.message.upsertCalendarSuccess'));
+      message.success(t('organization.message.upsertCalendarSuccess', 'Lưu cấu hình lịch ca thành công!'));
       setModalOpen(false);
       form.resetFields();
       void queryClient.invalidateQueries({ queryKey: ['organization', 'shift-calendars'] });
     },
     onError: (error: Error) => {
-      message.error(error?.message || t('common.fail'));
+      message.error(error?.message || t('common.fail', 'Thao tác thất bại'));
     },
   });
 
@@ -95,7 +108,7 @@ export const ShiftCalendarView = () => {
         const duration = getShiftDurationMinutes(s.startTime, s.endTime);
         return {
           value: s.id,
-          label: `${s.code} - ${s.name} (${s.startTime} → ${s.endTime}, ${duration}m)`,
+          label: `${s.code} - ${s.name} (${s.startTime} → ${s.endTime})`,
           duration,
           disabled: !s.isActive,
         };
@@ -116,7 +129,7 @@ export const ShiftCalendarView = () => {
   const handleOpenUpsert = () => {
     form.resetFields();
     const defaultShift = shifts.find((s) => s.isActive);
-    const initialShiftId = selectedShiftId || defaultShift?.id;
+    const initialShiftId = filterParams.shiftId || defaultShift?.id;
     setWatchShiftId(initialShiftId);
     const initialDuration = defaultShift
       ? getShiftDurationMinutes(defaultShift.startTime, defaultShift.endTime)
@@ -147,73 +160,90 @@ export const ShiftCalendarView = () => {
 
   const columns: ProColumns<IShiftCalendar>[] = [
     {
-      title: t('organization.shiftCalendar.workingDate'),
+      title: t('organization.shiftCalendar.workingDate', 'Ngày làm việc'),
       dataIndex: 'workingDate',
       key: 'workingDate',
-      width: 150,
+      width: 170,
+      valueType: 'dateRange',
       render: (_, record) => (
-        <Space>
+        <Space size={6}>
           <CalendarOutlined style={{ color: '#13c2c2' }} />
           <Text strong>{record.workingDate}</Text>
         </Space>
       ),
     },
     {
-      title: t('organization.shiftCalendar.shift'),
-      key: 'shift',
-      width: 250,
+      title: t('organization.shiftCalendar.shift', 'Ca làm việc'),
+      dataIndex: 'shiftId',
+      key: 'shiftId',
+      width: 320,
+      valueType: 'select',
+      fieldProps: {
+        placeholder: 'Tất cả ca làm việc',
+        options: shiftOptions,
+        allowClear: true,
+        showSearch: true,
+      },
       render: (_, record) => {
-        const s = shifts.find((item) => item.id === record.shiftId);
-        return s ? (
-          <Space>
-            <Tag color="magenta">{s.code}</Tag>
-            <span>
-{s.name}
-{' '}
-(
-{s.startTime}
-{' '}
-→
-{' '}
-{s.endTime}
-)
-            </span>
-          </Space>
-        ) : (
-          <Text type="secondary">-</Text>
+        const s = shifts.find((item) => item.id === record.shiftId) || record.shift;
+        if (!s) return <Text type="secondary">-</Text>;
+        return (
+          <Tooltip title={`${s.code} - ${s.name} (${s.startTime} → ${s.endTime})`}>
+            <Space size={6} style={{ maxWidth: '100%', overflow: 'hidden' }}>
+              <Tag color="magenta" style={{ margin: 0, flexShrink: 0 }}>
+                {s.code}
+              </Tag>
+              <Text ellipsis style={{ maxWidth: 220 }}>
+                {s.name}
+              </Text>
+            </Space>
+          </Tooltip>
         );
       },
     },
     {
-      title: t('organization.shiftCalendar.capacityMinutes'),
+      title: t('organization.shiftCalendar.capacityMinutes', 'Năng lực khả dụng (Phút)'),
       dataIndex: 'capacityMinutes',
       key: 'capacityMinutes',
-      width: 180,
+      width: 220,
+      search: false,
       render: (_, record) => {
         const hours = (record.capacityMinutes / 60).toFixed(1);
         return (
           <Space>
             <Tag color="green">
-{record.capacityMinutes}
-{' '}
-phút
+              {record.capacityMinutes}
+              {' '}
+              phút
             </Tag>
             <Text type="secondary">
-(
-{hours}
-{' '}
-giờ)
+              (
+              {hours}
+              {' '}
+              giờ)
             </Text>
           </Space>
         );
       },
     },
     {
-      title: t('organization.shiftCalendar.note'),
+      title: t('organization.shiftCalendar.note', 'Ghi chú'),
       dataIndex: 'note',
       key: 'note',
       ellipsis: true,
-      render: (val) => (val ? <span>{String(val)}</span> : <Text type="secondary">-</Text>),
+      fieldProps: {
+        placeholder: 'Tìm ghi chú...',
+        allowClear: true,
+      },
+      render: (_, record) => {
+        if (!record.note) return <Text type="secondary">-</Text>;
+        const noteStr = typeof record.note === 'object' ? JSON.stringify(record.note) : String(record.note);
+        return (
+          <Text ellipsis={{ tooltip: noteStr }}>
+            {noteStr}
+          </Text>
+        );
+      },
     },
   ];
 
@@ -223,34 +253,22 @@ giờ)
         title={
           <Space>
             <CalendarOutlined style={{ color: '#13c2c2' }} />
-            <span>{t('organization.shiftCalendar.title')}</span>
+            <span>{t('organization.shiftCalendar.title', 'Lịch Ca & Năng lực Sản xuất (Shift Calendar)')}</span>
+            <Tag color="blue">
+              {filteredCalendars.length === calendars.length
+                ? `${calendars.length} ${t('common.records', 'mục')}`
+                : `${filteredCalendars.length} / ${calendars.length} ${t('common.records', 'mục')}`}
+            </Tag>
           </Space>
         }
         extra={
-          <Space wrap>
-            <Select
-              allowClear
-              placeholder={t('organization.shiftCalendar.shift')}
-              style={{ width: 280 }}
-              value={selectedShiftId}
-              onChange={setSelectedShiftId}
-              options={shiftOptions}
-            />
-            <RangePicker
-              onChange={(dates) => {
-                if (dates && dates[0] && dates[1]) {
-                  setDateRange([
-                    dates[0].format('YYYY-MM-DD'),
-                    dates[1].format('YYYY-MM-DD'),
-                  ]);
-                } else {
-                  setDateRange(undefined);
-                }
-              }}
-            />
+          <Space>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => { void refetch(); }}
+              onClick={() => {
+                setFilterParams({});
+                void refetch();
+              }}
               loading={isLoading}
             >
               {t('common.refresh', 'Làm mới')}
@@ -260,23 +278,55 @@ giờ)
               icon={<PlusOutlined />}
               onClick={handleOpenUpsert}
             >
-              {t('organization.shiftCalendar.upsert')}
+              {t('organization.shiftCalendar.upsert', 'Cấu hình Lịch Ca')}
             </Button>
           </Space>
         }
       >
         <BasicTable
           columns={columns}
-          dataSource={calendars}
+          dataSource={filteredCalendars}
           loading={isLoading}
           rowKey="id"
-          search={false}
+          onSubmit={(params) => {
+            let dateRange: [string, string] | undefined;
+            if (params.workingDate && Array.isArray(params.workingDate) && params.workingDate.length === 2) {
+              dateRange = [
+                dayjs(params.workingDate[0]).format('YYYY-MM-DD'),
+                dayjs(params.workingDate[1]).format('YYYY-MM-DD'),
+              ];
+            }
+            setFilterParams({
+              shiftId: params.shiftId,
+              workingDateRange: dateRange,
+              note: params.note,
+            });
+          }}
+          onReset={() => {
+            setFilterParams({});
+          }}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: {
+              xs: 24,
+              sm: 12,
+              md: 8,
+              lg: 6,
+              xl: 6,
+              xxl: 6,
+            },
+            searchText: t('common.search', 'Tìm kiếm'),
+            resetText: t('common.reset', 'Làm lại'),
+          }}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: 1000 }}
         />
       </Card>
 
       <Modal
-        title={t('organization.shiftCalendar.upsert')}
+        title={t('organization.shiftCalendar.upsert', 'Cấu hình Lịch Ca')}
         open={modalOpen}
         onOk={handleSave}
         onCancel={() => setModalOpen(false)}
@@ -286,12 +336,12 @@ giờ)
         <Form form={form} layout="vertical" className="mt-4">
           <Form.Item
             name="shiftId"
-            label={t('organization.shiftCalendar.shift')}
-            rules={[{ required: true, message: t('organization.validation.shiftRequired') }]}
+            label={t('organization.shiftCalendar.shift', 'Ca làm việc')}
+            rules={[{ required: true, message: t('organization.validation.shiftRequired', 'Vui lòng chọn ca làm việc!') }]}
           >
             <Select
               showSearch
-              placeholder={t('organization.shiftCalendar.shift')}
+              placeholder={t('organization.shiftCalendar.shift', 'Chọn ca làm việc')}
               options={shiftOptions}
               onChange={(val) => {
                 setWatchShiftId(val);
@@ -305,24 +355,23 @@ giờ)
               filterOption={(input, option) =>
                 String(option?.label ?? '')
                   .toLowerCase()
-                  .includes(input.toLowerCase())
-              }
+                  .includes(input.toLowerCase())}
             />
           </Form.Item>
 
           <Form.Item
             name="workingDate"
-            label={t('organization.shiftCalendar.workingDate')}
-            rules={[{ required: true, message: t('organization.validation.workingDateRequired') }]}
+            label={t('organization.shiftCalendar.workingDate', 'Ngày làm việc')}
+            rules={[{ required: true, message: t('organization.validation.workingDateRequired', 'Vui lòng chọn ngày làm việc!') }]}
           >
             <DatePicker format="YYYY-MM-DD" className="w-full" />
           </Form.Item>
 
           <Form.Item
             name="capacityMinutes"
-            label={`${t('organization.shiftCalendar.capacityMinutes')} (Max: ${maxDuration} phút)`}
+            label={`${t('organization.shiftCalendar.capacityMinutes', 'Năng lực (phút)')} (Max: ${maxDuration} phút)`}
             rules={[
-              { required: true, message: t('organization.validation.capacityRequired') },
+              { required: true, message: t('organization.validation.capacityRequired', 'Vui lòng nhập năng lực!') },
               {
                 type: 'number',
                 min: 1,
@@ -346,13 +395,13 @@ giờ)
               <span>Hiệu suất thời lượng ca</span>
               <span>
                 {watchCapacity}
-{' '}
-/
-{maxDuration}
-{' '}
-phút (
-{((watchCapacity / maxDuration) * 100).toFixed(0)}
-%)
+                {' '}
+                /
+                {maxDuration}
+                {' '}
+                phút (
+                {((watchCapacity / maxDuration) * 100).toFixed(0)}
+                %)
               </span>
             </div>
             <Progress
@@ -363,11 +412,11 @@ phút (
 
           <Form.Item
             name="note"
-            label={t('organization.shiftCalendar.note')}
+            label={t('organization.shiftCalendar.note', 'Ghi chú')}
           >
             <Input.TextArea
               rows={3}
-              placeholder={t('organization.shiftCalendar.notePlaceholder')}
+              placeholder={t('organization.shiftCalendar.notePlaceholder', 'Nhập ghi chú...')}
               maxLength={500}
             />
           </Form.Item>

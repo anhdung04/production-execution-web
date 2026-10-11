@@ -67,6 +67,14 @@ export interface IRecipeMaterial {
   itemId: string;
   itemCode?: string;
   itemName?: string;
+  item?: {
+    id: string;
+    code: string;
+    name: string;
+    uom?: string;
+  };
+  operationCode?: string;
+  operationName?: string;
   lineType?: EMaterialLineType;
   qty: number;
   uom: string;
@@ -79,6 +87,13 @@ export interface IRecipeResourceUsage {
   resourceId: string;
   resourceCode?: string;
   resourceName?: string;
+  resource?: {
+    id: string;
+    code: string;
+    name: string;
+  };
+  operationCode?: string;
+  operationName?: string;
   requiredQty: number;
   uom: string;
   setupMinutes?: number;
@@ -92,6 +107,11 @@ export interface IRecipeOperation {
   name: string;
   workCenterId?: string | null;
   workCenterCode?: string | null;
+  workCenter?: {
+    id: string;
+    code: string;
+    name: string;
+  } | null;
   standardSetupMinutes?: number;
   standardRunMinutes?: number;
   materials?: IRecipeMaterial[];
@@ -104,10 +124,36 @@ export interface IRecipeOutput {
   itemId: string;
   itemCode?: string;
   itemName?: string;
+  item?: {
+    id: string;
+    code: string;
+    name: string;
+  };
+  recipeOperationId?: string | null;
+  recipeOperation?: {
+    id: string;
+    operationCode: string;
+    name: string;
+  } | null;
   type: EOutputType;
   qty: number;
   uom: string;
   operationCode?: string | null;
+}
+
+export interface IRecipeLine {
+  id?: string;
+  lineNo: number;
+  componentItemId: string;
+  componentItem?: {
+    id: string;
+    code: string;
+    name: string;
+  };
+  qty: number;
+  uom: string;
+  scrapPercent?: number;
+  lineType?: EMaterialLineType;
 }
 
 export interface IRecipeHeader {
@@ -128,6 +174,7 @@ export interface IRecipe {
   effectiveTo?: string | null;
   contentHash?: string | null;
   header?: IRecipeHeader;
+  lines?: IRecipeLine[];
   operations?: IRecipeOperation[];
   materials?: IRecipeMaterial[];
   resources?: IRecipeResourceUsage[];

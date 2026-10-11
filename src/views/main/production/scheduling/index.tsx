@@ -200,6 +200,11 @@ phút
             <Space>
               <CalendarOutlined style={{ color: '#1677ff' }} />
               <span>{t('production.scheduling.title', 'Bảng Điều độ Sản xuất & Lịch ca (Production Scheduling)')}</span>
+              <Tag color="blue">
+                {schedules.length}
+{' '}
+{t('common.records', 'mục')}
+              </Tag>
             </Space>
           }
           extra={
@@ -243,7 +248,9 @@ phút
             columns={columns}
             dataSource={schedules}
             loading={isLoading}
+            search={false}
             pagination={{ pageSize: 10 }}
+            scroll={{ x: 800 }}
           />
         </Card>
       </Space>

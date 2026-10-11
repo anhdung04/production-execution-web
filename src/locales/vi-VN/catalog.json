@@ -10,6 +10,7 @@
         "status": "Trạng thái",
         "detailTitle": "Chi tiết Vật tư",
         "uomConversions": "Bảng quy đổi đơn vị (UOM Conversions)",
+        "conversions": "Đơn vị quy đổi",
         "fromUom": "Từ ĐVT",
         "toUom": "Sang ĐVT",
         "factor": "Tỷ lệ quy đổi",

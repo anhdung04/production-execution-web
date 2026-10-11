@@ -10,6 +10,7 @@
         "status": "Status",
         "detailTitle": "Item Detail",
         "uomConversions": "UOM Conversions",
+        "conversions": "UOM Conversions",
         "fromUom": "From UOM",
         "toUom": "To UOM",
         "factor": "Conversion Factor",
